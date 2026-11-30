@@ -1650,18 +1650,33 @@
   }).join('');
 
   // --- Отправка результата в Google Таблицу ---
-  const inputs = document.querySelectorAll('input');
-  const formData = new URLSearchParams();
-  formData.append("name", (inputs[0] || {}).value || "Не указано");
-  formData.append("uik", (inputs[1] || {}).value || "Не указан");
-  formData.append("testName", document.title || "Каталарды чечүү тести");
-  formData.append("score", document.querySelectorAll('.text-emerald-300').length + " / " + questions.length);
+if (typeof quizQuestions !== 'undefined' && !window.isResultSent) {
+  window.isResultSent = true;
+  const textInputs = document.querySelectorAll('input[type="text"], input:not([type])');
+  const opName = (textInputs[0] && textInputs[0].value.trim()) || "Не указано";
+  const uikNum = (textInputs[1] && textInputs[1].value.trim()) || "Не указано";
+  
+  let rightAnswers = 0;
+  quizQuestions.forEach(q => {
+    const ansIdx = userAnswers[q.id];
+    if (ansIdx !== undefined && q.options[ansIdx] && q.options[ansIdx].isCorrect) {
+      rightAnswers++;
+    }
+  });
 
-fetch("https://script.google.com/macros/s/AKfycbxBnwpzYGjt1Jw0rY1bw5cGdoGeV15oo8DtKoA-ZGRE2l-LcKvDjlTwOjZvk2vRyhzg/exec", {
-  method: "POST",
-  mode: "no-cors",
-  body: formData
-});
+  const formData = new URLSearchParams();
+  formData.append("name", opName);
+  formData.append("uik", uikNum);
+  formData.append("testName", document.title || "Каталарды чечүү тести");
+  formData.append("score", rightAnswers + " / " + quizQuestions.length);
+
+  fetch("hhttps://script.google.com/macros/s/AKfycbxBnwpzYGjt1Jw0rY1bw5cGdoGeV15oo8DtKoA-ZGRE2l-LcKvDjlTwOjZvk2vRyhzg/exec", {
+    method: "POST",
+    mode: "no-cors",
+    body: formData
+  });
+}
+
 
   // --------------------------------------------
 }
