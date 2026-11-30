@@ -591,11 +591,12 @@
   formData.append("testName", document.title || "УИП жабдуулар тести");
   formData.append("score", document.querySelectorAll('.ok').length + " / " + QUESTIONS.length);
 
-  fetchhttps://script.google.com/macros/s/AKfycbxBnwpzYGjt1Jw0rY1bw5cGdoGeV15oo8DtKoA-ZGRE2l-LcKvDjlTwOjZvk2vRyhzg/exec, {
-    method: "POST",
-    mode: "no-cors",
-    body: formData
-  });
+ fetch("https://script.google.com/macros/s/AKfycbxBnwpzYGjt1Jw0rY1bw5cGdoGeV15oo8DtKoA-ZGRE2l-LcKvDjlTwOjZvk2vRyhzg/exec", {
+  method: "POST",
+  mode: "no-cors",
+  body: formData
+});
+
   // --------------------------------------------
 
   show('result');
