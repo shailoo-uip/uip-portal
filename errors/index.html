@@ -1647,7 +1647,6 @@
             </div>
           </div>
         `;
-          `;
   }).join('');
 
   // --- Отправка результата в Google Таблицу ---
@@ -1658,11 +1657,12 @@
   formData.append("testName", document.title || "Каталарды чечүү тести");
   formData.append("score", document.querySelectorAll('.text-emerald-300').length + " / " + questions.length);
 
-  fetchhttps://script.google.com/macros/s/AKfycbxBnwpzYGjt1Jw0rY1bw5cGdoGeV15oo8DtKoA-ZGRE2l-LcKvDjlTwOjZvk2vRyhzg/exec, {
-    method: "POST",
-    mode: "no-cors",
-    body: formData
-  });
+fetch("https://script.google.com/macros/s/AKfycbxBnwpzYGjt1Jw0rY1bw5cGdoGeV15oo8DtKoA-ZGRE2l-LcKvDjlTwOjZvk2vRyhzg/exec", {
+  method: "POST",
+  mode: "no-cors",
+  body: formData
+});
+
   // --------------------------------------------
 }
 </script>
