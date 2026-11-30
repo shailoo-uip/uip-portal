@@ -581,10 +581,26 @@
         '<h4>' + (i + 1) + '. ' + esc(q.q) + '</h4>' +
         (ok ? '' : '<div class="row"><b class="bad">Сиздин жообуңуз:</b> ' + (a === undefined ? 'тандалган эмес' : '(' + q.opts[a].L + ') ' + esc(q.opts[a].t)) + '</div>') +
         '<div class="row"><b class="ok">Туура жооп:</b> (' + c.L + ') ' + esc(c.t) + '</div>';
-      return d;
-    }));
-    show('result');
-  }
+        return d;
+  }));
+
+  // --- Отправка результата в Google Таблицу ---
+  const formData = new URLSearchParams();
+  formData.append("name", (document.querySelector('input[type="text"]') || {}).value || "Не указано");
+  formData.append("uik", (document.querySelectorAll('input')[1] || {}).value || "Не указан");
+  formData.append("testName", document.title || "УИП жабдуулар тести");
+  formData.append("score", document.querySelectorAll('.ok').length + " / " + QUESTIONS.length);
+
+  fetchhttps://script.google.com/macros/s/AKfycbxBnwpzYGjt1Jw0rY1bw5cGdoGeV15oo8DtKoA-ZGRE2l-LcKvDjlTwOjZvk2vRyhzg/exec, {
+    method: "POST",
+    mode: "no-cors",
+    body: formData
+  });
+  // --------------------------------------------
+
+  show('result');
+}
+
 
   function openLb(src, cap) {
     $('lb-img').src = src; $('lb-img').alt = cap; $('lb-cap').textContent = cap;
