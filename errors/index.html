@@ -1647,9 +1647,26 @@
             </div>
           </div>
         `;
-      }).join('');
-    }
-  </script>
+          `;
+  }).join('');
+
+  // --- Отправка результата в Google Таблицу ---
+  const inputs = document.querySelectorAll('input');
+  const formData = new URLSearchParams();
+  formData.append("name", (inputs[0] || {}).value || "Не указано");
+  formData.append("uik", (inputs[1] || {}).value || "Не указан");
+  formData.append("testName", document.title || "Каталарды чечүү тести");
+  formData.append("score", document.querySelectorAll('.text-emerald-300').length + " / " + questions.length);
+
+  fetchhttps://script.google.com/macros/s/AKfycbxBnwpzYGjt1Jw0rY1bw5cGdoGeV15oo8DtKoA-ZGRE2l-LcKvDjlTwOjZvk2vRyhzg/exec, {
+    method: "POST",
+    mode: "no-cors",
+    body: formData
+  });
+  // --------------------------------------------
+}
+</script>
 </div>
 </body>
+
 </html>
