@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Шайлоо жабдууларын чогултуу тренажёру (УИП / ПИТ)</title>
+<style>
+  :root {
+    --bg: #061021;
+    --panel: #0f2447;
+    --panel-2: #163160;
+    --line: #274880;
+    --fg: #f4f7fc;
+    --muted: #9eb3d6;
+    --gold: #fbbf24;
+    --ok: #34d399;
+    --ok-bg: rgba(52, 211, 153, 0.16);
+    --bad: #fb7185;
+    --bad-bg: rgba(251, 113, 133, 0.22);
+  }
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at top, #0d2142 0%, var(--bg) 75%);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    padding: 14px;
+    min-height: 100vh;
+  }
+  .container { max-width: 1220px; margin: 0 auto; }
+
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px; margin-bottom: 12px;
+    background: var(--panel); border: 1px solid var(--line);
+    padding: 12px 18px; border-radius: 14px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .badge-uip {
+    background: var(--gold); color: #161002; font-weight: 900;
+    padding: 8px 12px; border-radius: 10px; font-size: 15px;
+  }
+  h1 { margin: 0; font-size: 17px; color: #fff; }
+  .sub { font-size: 12px; color: var(--muted); }
+
+  .stats { display: flex; gap: 14px; align-items: center; font-weight: 700; font-size: 14px; }
+  .stat-pill {
+    background: #08152b; border: 1px solid var(--line);
+    padding: 6px 12px; border-radius: 999px;
+  }
+  .stat-pill span { color: var(--gold); }
+
+  .task-box {
+    background: linear-gradient(90deg, #132d59 0%, #0e2245 100%);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--gold);
+    padding: 12px 18px; border-radius: 12px; margin-bottom: 12px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .task-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold); font-weight: 800; }
+  .task-desc { font-size: 16px; font-weight: 700; margin-top: 3px; color: #fff; }
+  .task-hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .btn {
+    background: var(--gold); color: #1b1303; border: 0;
+    padding: 9px 16px; border-radius: 10px; font-weight: 800;
+    cursor: pointer; font-size: 13px; transition: transform 0.1s, filter 0.15s;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:active { transform: scale(0.98); }
+  .btn.ghost { background: #0a1933; color: var(--fg); border: 1px solid var(--line); }
+
+  .workbench {
+    position: relative;
+    width: 100%;
+    height: 620px;
+    background:
+      linear-gradient(rgba(39, 72, 128, 0.16) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(39, 72, 128, 0.16) 1px, transparent 1px),
+      radial-gradient(circle at 50% 45%, #0e2447 0%, #071326 100%);
+    background-size: 28px 28px, 28px 28px, 100% 100%;
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: inset 0 0 40px rgba(0,0,0,0.55);
+  }
+
+  svg#wires {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 5;
+  }
+
+  .hw-unit {
+    position: absolute;
+    z-index: 10;
+    border-radius: 14px;
+    box-shadow: 0 14px 30px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.12);
+    transition: box-shadow 0.2s, border-color 0.2s;
+  }
+  .hw-unit.dragging {
+    z-index: 30;
+    box-shadow: 0 22px 45px rgba(0,0,0,0.75), 0 0 0 2px var(--gold);
+  }
+  .drag-handle {
+    cursor: grab;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    font-size: 12px; font-weight: 800; letter-spacing: 0.03em;
+  }
+  .drag-handle:active { cursor: grabbing; }
+  .grip { color: var(--muted); font-size: 12px; }
+
+  .unit-uip {
+    width: 310px;
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    border: 2px solid #3b537a;
+  }
+  .uip-screen {
+    margin: 10px 12px;
+    height: 112px;
+    border-radius: 8px;
+    background: #040b16;
+    border: 2px solid #334155;
+    padding: 10px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    position: relative; overflow: hidden;
+  }
+  .uip-screen.powered {
+    background: linear-gradient(135deg, #06283d 0%, #0b3b59 100%);
+    border-color: #38bdf8;
+  }
+  .screen-status { font-size: 11px; font-weight: 700; color: #64748b; }
+  .uip-screen.powered .screen-status { color: #38bdf8; }
+  .screen-main { font-size: 13px; font-weight: 800; color: #475569; text-align: center; }
+  .uip-screen.powered .screen-main { color: #fff; }
+  .screen-sub { font-size: 10px; color: #64748b; text-align: center; }
+  .uip-screen.powered .screen-sub { color: #a7f3d0; }
+
+  .unit-bat {
+    width: 325px;
+    background: linear-gradient(180deg, #1b2838 0%, #111924 100%);
+    border: 2px solid #475569;
+  }
+  .bat-meter {
+    margin: 8px 12px 4px;
+    background: #090e17;
+    border: 1px solid #2b3a4f;
+    border-radius: 8px;
+    padding: 7px 10px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px;
+  }
+  .bat-bars { display: flex; gap: 3px; }
+  .bat-bars i {
+    display: block; width: 10px; height: 12px; border-radius: 2px;
+    background: #1e293b;
+  }
+  .bat-meter.on .bat-bars i { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+
+  .unit-modem {
+    width: 285px;
+    background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+    color: #0f172a;
+    border: 2px solid #94a3b8;
+  }
+  .unit-modem .drag-handle { border-bottom-color: rgba(15,23,42,0.12); color: #0f172a; }
+  .unit-modem .grip { color: #475569; }
+  .modem-leds {
+    display: flex; gap: 10px; padding: 6px 12px;
+    background: #1e293b; color: #cbd5e1; font-size: 10px; font-weight: 700;
+  }
+  .m-led { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #475569; margin-right: 4px; }
+  .m-led.on { background: #34d399; box-shadow: 0 0 6px #34d399; }
+
+  .unit-monitor {
+    width: 255px;
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    border: 2px solid #334155;
+  }
+  .mon-display {
+    margin: 8px 12px;
+    height: 76px;
+    background: #020617;
+    border: 2px solid #334155;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #475569; text-align: center; padding: 6px;
+  }
+  .mon-display.active {
+    background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+    border-color: var(--ok); color: #ecfdf5;
+  }
+
+  .prop-item {
+    position: absolute;
+    z-index: 15;
+    cursor: grab;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12px; font-weight: 800;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+    display: flex; align-items: center; gap: 8px;
+    transition: transform 0.12s, box-shadow 0.15s;
+  }
+  .prop-item:active { cursor: grabbing; z-index: 35; }
+  .prop-item.used { opacity: 0.45; pointer-events: none; }
+
+  .prop-220 {
+    background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
+    color: #fff; border: 1.5px solid #fde68a;
+  }
+  .prop-wan {
+    background: linear-gradient(135deg, #6366f1 0%, #3730a3 100%);
+    color: #fff; border: 1.5px solid #c7d2fe;
+  }
+  .prop-card {
+    background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 100%);
+    color: #0f172a; border: 1.5px solid #fff;
+  }
+  .chip {
+    width: 18px; height: 14px; border-radius: 3px;
+    background: linear-gradient(135deg, #fbbf24, #d97706);
+    border: 1px solid #78350f;
+  }
+
+  .ports-list { padding: 8px 12px 12px; display: grid; gap: 7px; }
+  .port {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1.5px solid #334155;
+    border-radius: 8px;
+    padding: 7px 10px;
+    color: #f1f5f9;
+    font-size: 12px; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .unit-modem .port { background: #1e293b; color: #f8fafc; }
+  .port:hover { border-color: var(--gold); background: #1e3a6e; }
+  .port small { display: block; font-size: 10px; font-weight: 500; color: #94a3b8; }
+
+  .port-jack {
+    width: 18px; height: 14px; border-radius: 3px;
+    background: #020617; border: 1.5px solid #64748b;
+    position: relative; flex: none;
+  }
+  .port.volt24 .port-jack { border-color: #f59e0b; }
+  .port.selected { border-color: var(--gold); background: rgba(251, 191, 36, 0.22); box-shadow: 0 0 12px rgba(251,191,36,0.4); }
+  .port.selected .port-jack { background: var(--gold); border-color: #fff; }
+  .port.connected { border-color: var(--ok); background: rgba(16, 185, 129, 0.2); }
+  .port.connected .port-jack { background: var(--ok); border-color: #ecfdf5; }
+  .port.error {
+    border-color: var(--bad) !important;
+    background: rgba(225, 29, 72, 0.35) !important;
+    animation: shake 0.38s;
+  }
+  .port.error .port-jack { background: var(--bad) !important; box-shadow: 0 0 10px var(--bad); }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .feedback {
+    margin-top: 12px; padding: 13px 18px; border-radius: 12px;
+    font-size: 14px; font-weight: 700; display: none;
+  }
+  .feedback.ok { display: block; background: var(--ok-bg); border: 1.5px solid var(--ok); color: var(--ok); }
+  .feedback.bad { display: block; background: var(--bad-bg); border: 1.5px solid var(--bad); color: #fecdd3; }
+
+  .drag-handle, .prop-item { touch-action: none; }
+  @media (max-width: 900px) {
+    .workbench { height: 860px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="brand">
+      <div class="badge-uip">УИП</div>
+      <div>
+        <h1>УИП (ПИТ) жабдуусун чогултуу жана туташтыруу тренажёру</h1>
+        <div class="sub">Блокторду столдо жылдырыңыз, портторду басуу же элементтерди сүйрөө менен туташтырыңыз</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat-pill">Кадам: <span id="step-num">1</span> / <span id="step-total">5</span></div>
+      <div class="stat-pill">Каталар: <span id="err-count" style="color:var(--bad)">0</span></div>
+    </div>
+  </header>
+
+  <div class="task-box">
+    <div>
+      <div class="task-title">Учурдагы монтаж тапшырмасы</div>
+      <div class="task-desc" id="task-text">Жүктөлүүдө...</div>
+      <div class="task-hint" id="task-hint">Кабель өткөрүү үчүн эки уячаны кезектешип басыңыз же элементти керектүү портко сүйрөп барыңыз.</div>
+    </div>
+    <button class="btn ghost" onclick="resetGame()">Чогултууну баштапкы абалга келтирүү</button>
+  </div>
+
+  <div class="workbench" id="workbench">
+    <svg id="wires"></svg>
+
+    <!-- 1. УИП (ПИТ-терминал) -->
+    <div class="hw-unit unit-uip" id="unit-uip" style="left: 24px; top: 24px;">
+      <div class="drag-handle">
+        <span>УИП (ПИТ-ТЕРМИНАЛ)</span>
+        <span class="grip">⠿ жылдыруу</span>
+      </div>
+      <div class="uip-screen" id="uip-screen">
+        <div class="screen-status" id="uip-status">● КУБАТ ӨЧҮРҮЛГӨН</div>
+        <div class="screen-main" id="uip-main">24V кубатын күтүүдө...</div>
+        <div class="screen-sub" id="uip-sub">УШК • Шайлоочуларды идентификациялоо</div>
+      </div>
+      <div class="ports-list">
+        <div class="port volt24" id="uip-lan" data-port="uip-lan">
+          <div>УИП LAN-порту<small>Тармак + 24V кубат (кара UTP)</small></div>
+          <div class="port-jack"></div>
+        </div>
+        <div class="port" id="uip-hdmi" data-port="uip-hdmi">
+          <div>HDMI-порт<small>Байкоочулардын мониторуна чыгаруу</small></div>
+          <div class="port-jack"></div>
+        </div>
+        <div class="port" id="uip-card" data-port="uip-card">
+          <div>Смарт-карта уячасы<small>УШК администраторунун картасы</small></div>
+          <div class="port-jack"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Смарт-батарея (ИБП) -->
+    <div class="hw-unit unit-bat" id="unit-bat" style="left: 410px; top: 150px;">
+      <div class="drag-handle">
+        <span>СМАРТ-БАТАРЕЯ (ИБП 22.4V / 24V)</span>
+        <span class="grip">⠿ жылдыруу</span>
+      </div>
+      <div class="bat-meter" id="bat-meter">
+        <span id="bat-label" style="color:#94a3b8;font-weight:700;">220V тармагы: ЖОК</span>
+        <div class="bat-bars"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="ports-list">
+        <div class="port volt24" id="bat-1" data-port="bat-1">
+          <div>№1 Порт (ПИТ гана кошулат)<small>24 Вольт чыгышы + Тармак</small></div>
+          <div class="port-jack"></div>
+        </div>
+        <div class="port volt24" id="bat-2" data-port="bat-2">
+          <div>№2 Порт (ПИТ гана кошулат)<small>24 Вольт чыгышы + Тармак</small></div>
+          <div class="port-jack"></div>
+        </div>
+        <div class="port" id="bat-4" data-port="bat-4">
+          <div>№4 Порт (МОДЕМ ⬇)<small>Маалымат гана (24V жок)</small></div>
+          <div class="port-jack"></div>
+        </div>
+        <div class="port" id="bat-ac" data-port="bat-ac">
+          <div>Кубаттоо уячасы (Адаптер)<small>220V электр тармагына кириш</small></div>
+          <div class="port-jack"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. LTE Модем -->
+    <div class="hw-unit unit-modem" id="unit-modem" style="left: 840px; top: 24px;">
+      <div class="drag-handle">
+        <span>LTE РОУТЕР (МОДЕМ)</span>
+        <span class="grip">⠿ жылдыруу</span>
+      </div>
+      <div class="modem-leds">
+        <span><i class="m-led on"></i>PWR</span>
+        <span><i class="m-led" id="led-net"></i>LTE/WAN</span>
+        <span><i class="m-led" id="led-lan"></i>LAN</span>
+      </div>
+      <div class="ports-list">
+        <div class="port" id="mod-lan3" data-port="mod-lan3">
+          <div>Модем: LAN 2 / 3 / 4<small>Батареяга баруучу ак LAN-кабель</small></div>
+          <div class="port-jack"></div>
+        </div>
+        <div class="port" id="mod-wan" data-port="mod-wan">
+          <div>Модем: L/WAN<small>Участоктогу зымдуу интернет</small></div>
+          <div class="port-jack"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Байкоочулардын монитору -->
+    <div class="hw-unit unit-monitor" id="unit-monitor" style="left: 860px; top: 310px;">
+      <div class="drag-handle">
+        <span>БАЙКООЧУЛАР МОНИТОРУ</span>
+        <span class="grip">⠿ жылдыруу</span>
+      </div>
+      <div class="mon-display" id="mon-display">HDMI СИГНАЛЫ ЖОК</div>
+      <div class="ports-list">
+        <div class="port" id="ext-mon" data-port="ext-mon">
+          <div>Монитордун HDMI кириши<small>Байкоочулар үчүн экран</small></div>
+          <div class="port-jack"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Жылдырылуучу элементтер (220V адаптери, Интернет кабели, Смарт-карта) -->
+    <div class="prop-item prop-220" id="ext-220" data-port="ext-220" style="left: 440px; top: 34px;">
+      <span>⚡ 220V кубат адаптери</span>
+      <div class="port-jack" style="background:#78350f;border-color:#fde68a;"></div>
+    </div>
+
+    <div class="prop-item prop-wan" id="ext-wan" data-port="ext-wan" style="left: 840px; top: 225px;">
+      <span>🌐 УШК интернет кабели</span>
+      <div class="port-jack" style="background:#1e1b4b;border-color:#c7d2fe;"></div>
+    </div>
+
+    <div class="prop-item prop-card" id="ext-card" data-port="ext-card" style="left: 34px; top: 430px;">
+      <div class="chip"></div>
+      <span>УШК админ. смарт-картасы</span>
+      <div class="port-jack" style="background:#334155;border-color:#fff;"></div>
+    </div>
+  </div>
+
+  <div class="feedback" id="feedback"></div>
+</div>
+
+<script>
+const STEPS = [
+  {
+    text: "1. Смарт-батареяны (ИБП) 220V электр тармагына туташтырыңыз.",
+    hint: "«220V кубат адаптерин» смарт-батареядагы «Кубаттоо уячасына» туташтырыңыз.",
+    validPairs: [["bat-ac", "ext-220"]],
+    color: "#fbbf24",
+    successMsg: "Туура! Смарт-батарея 220V электр тармагына кошулду жана иштөөгө даяр.",
+    customErrors: {},
+    onComplete: () => {
+      document.getElementById("bat-meter").classList.add("on");
+      document.getElementById("bat-label").textContent = "220V тармагы: КОШУЛДУ (24V ЖАРАЙТ)";
+      document.getElementById("bat-label").style.color = "#34d399";
+    }
+  },
+  {
+    text: "2. УИП (ПИТ) жабдуусун смарт-батареяга кара UTP-кабель менен туташтырыңыз.",
+    hint: "«УИП LAN-портун» №1 же №2 портко («ПИТ гана кошулат») туташтырыңыз.",
+    validPairs: [["uip-lan", "bat-1"], ["uip-lan", "bat-2"]],
+    color: "#34d399",
+    successMsg: "Эң сонун! УИП 24V + Тармак портуна кошулду, терминал ишке кирди.",
+    customErrors: {
+      "uip-lan|bat-4": "КАТА! №4 порт МОДЕМ үчүн гана арналган жана УИПке 24V кубат бербейт!"
+    },
+    onComplete: () => {
+      const scr = document.getElementById("uip-screen");
+      scr.classList.add("powered");
+      document.getElementById("uip-status").textContent = "● 24V БЕРИЛДИ • СИСТЕМА ИШТЕП ЖАТАТ";
+      document.getElementById("uip-main").textContent = "ЖАБДЫКТЫ ТЕКШЕРҮҮ: УИП ДАЯР";
+      document.getElementById("uip-sub").textContent = "LTE-модемди жана картаны туташтыруу күтүлүүдө";
+    }
+  },
+  {
+    text: "3. LTE-модемди смарт-батареяга туташтырыңыз (чыңалуудан сак болуңуз!).",
+    hint: "«Модем: LAN 2 / 3 / 4» портун батареядагы 24V жок коопсуз портко туташтырыңыз.",
+    validPairs: [["mod-lan3", "bat-4"]],
+    color: "#38bdf8",
+    successMsg: "Туура! Модемдин LAN 2/3/4 портунан чыккан ак кабель №4 («МОДЕМ») портуна кошулду.",
+    customErrors: {
+      "mod-lan3|bat-1": "ОЛУТТУУ КАТА! №1–№3 порттордо 24 Вольт берилет — модем КҮЙҮП КЕТЕТ!",
+      "mod-lan3|bat-2": "ОЛУТТУУ КАТА! №1–№3 порттордо 24 Вольт берилет — модем КҮЙҮП КЕТЕТ!",
+      "mod-wan|bat-4": "Ката! Модемдеги L/WAN порту кирүүчү зымдуу интернет үчүн, батареяга туташтырылбайт."
+    },
+    onComplete: () => {
+      document.getElementById("led-lan").classList.add("on");
+    }
+  },
+  {
+    text: "4. Участоктогу кирүүчү зымдуу интернет кабелин LTE-модемге туташтырыңыз.",
+    hint: "«УШК интернет кабелин» «Модем: L/WAN» портуна туташтырыңыз.",
+    validPairs: [["mod-wan", "ext-wan"]],
+    color: "#a78bfa",
+    successMsg: "Туура! Зымдуу интернет модемдин L/WAN портуна кошулду (LTE менен резервдөө).",
+    customErrors: {
+      "mod-lan3|ext-wan": "Ката! Участоктогу интернет L/WAN портуна кошулат, LAN 2/3/4 портуна эмес."
+    },
+    onComplete: () => {
+      document.getElementById("led-net").classList.add("on");
+    }
+  },
+  {
+    text: "5. Байкоочулар мониторун HDMI аркылуу туташтырыңыз ЖАНА УШК админ. смарт-картасын салыңыз.",
+    hint: "Эки аракетти каалаган тартипте аткарыңыз: HDMI + Смарт-карта.",
+    subTasks: [
+      { pair: ["uip-hdmi", "ext-mon"], color: "#f472b6", done: false, label: "Монитордун HDMI кабелдик байланышы орнотулду" },
+      { pair: ["uip-card", "ext-card"], color: "#fbbf24", done: false, label: "Администратордун смарт-картасы салынды" }
+    ],
+    successMsg: "ЧОГУЛТУУ АЯКТАДЫ! УИП (ПИТ) комплексинин бардык бөлүктөрү катасыз туташтырылып, добуш берүүгө даяр.",
+    customErrors: {}
+  }
+];
+
+let currentStep = 0;
+let errors = 0;
+let selectedPort = null;
+let connections = [];
+
+const workbench = document.getElementById("workbench");
+const wiresSvg = document.getElementById("wires");
+const feedbackEl = document.getElementById("feedback");
+
+function playTone(isOk) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = isOk ? "sine" : "sawtooth";
+    osc.frequency.setValueAtTime(isOk ? 620 : 170, ctx.currentTime);
+    if (isOk) osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.23);
+  } catch (e) {}
+}
+
+function showFeedback(text, isOk) {
+  feedbackEl.textContent = text;
+  feedbackEl.className = "feedback " + (isOk ? "ok" : "bad");
+  playTone(isOk);
+}
+
+function clearSelection() {
+  if (selectedPort) {
+    const el = document.getElementById(selectedPort);
+    if (el) el.classList.remove("selected");
+    selectedPort = null;
+  }
+}
+
+function markError(portA, portB, msg) {
+  errors++;
+  document.getElementById("err-count").textContent = errors;
+  [portA, portB].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.classList.add("error");
+      setTimeout(() => el.classList.remove("error"), 650);
+    }
+  });
+  showFeedback(msg, false);
+  clearSelection();
+}
+
+function pairMatches(a, b, targetPair) {
+  return (a === targetPair[0] && b === targetPair[1]) || (a === targetPair[1] && b === targetPair[0]);
+}
+
+function handlePortAction(portId) {
+  if (currentStep >= STEPS.length) return;
+
+  if (!selectedPort) {
+    selectedPort = portId;
+    document.getElementById(portId).classList.add("selected");
+    return;
+  }
+
+  if (selectedPort === portId) {
+    clearSelection();
+    return;
+  }
+
+  const a = selectedPort;
+  const b = portId;
+  const step = STEPS[currentStep];
+
+  const key1 = `${a}|${b}`;
+  const key2 = `${b}|${a}`;
+  if (step.customErrors && (step.customErrors[key1] || step.customErrors[key2])) {
+    markError(a, b, step.customErrors[key1] || step.customErrors[key2]);
+    return;
+  }
+
+  if (step.subTasks) {
+    const found = step.subTasks.find(st => !st.done && pairMatches(a, b, st.pair));
+    if (found) {
+      found.done = true;
+      commitConnection(a, b, found.color);
+      if (found.pair.includes("ext-mon")) {
+        const mon = document.getElementById("mon-display");
+        mon.classList.add("active");
+        mon.textContent = "HDMI АКТИВДҮҮ • БАЙКООЧУЛАР ЭКРАНЫ";
+      }
+      if (found.pair.includes("ext-card")) {
+        document.getElementById("uip-sub").textContent = "УШК администраторунун картасы тастыкталды ✓";
+      }
+      clearSelection();
+      if (step.subTasks.every(st => st.done)) {
+        showFeedback(step.successMsg, true);
+        currentStep++;
+        updateUI();
+      } else {
+        showFeedback("Жакшы! " + found.label + ". Калган туташтырууну аткарыңыз.", true);
+      }
+      return;
+    }
+  } else {
+    const isValid = step.validPairs.some(pair => pairMatches(a, b, pair));
+    if (isValid) {
+      commitConnection(a, b, step.color);
+      if (step.onComplete) step.onComplete();
+      showFeedback(step.successMsg, true);
+      clearSelection();
+      currentStep++;
+      updateUI();
+      return;
+    }
+  }
+
+  markError(a, b, "Учурдагы монтаж кадамына туура келбеген туташтыруу! Порттордун дайындоосун жана жогорудагы тапшырманы текшериңиз.");
+}
+
+function commitConnection(a, b, color) {
+  connections.push({ a, b, color });
+  [a, b].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.classList.add("connected");
+      if (el.classList.contains("prop-item")) {
+        el.classList.add("used");
+      }
+    }
+  });
+  drawWires();
+}
+
+function getPortCenter(id) {
+  const el = document.getElementById(id);
+  const jack = el.querySelector(".port-jack") || el;
+  const wbRect = workbench.getBoundingClientRect();
+  const r = jack.getBoundingClientRect();
+  return {
+    x: r.left - wbRect.left + r.width / 2,
+    y: r.top - wbRect.top + r.height / 2
+  };
+}
+
+function drawWires() {
+  wiresSvg.innerHTML = "";
+  connections.forEach(conn => {
+    const p1 = getPortCenter(conn.a);
+    const p2 = getPortCenter(conn.b);
+    const dx = Math.abs(p2.x - p1.x) * 0.45;
+    const d = `M ${p1.x} ${p1.y} C ${p1.x + dx} ${p1.y + 35}, ${p2.x - dx} ${p2.y + 35}, ${p2.x} ${p2.y}`;
+
+    const shadow = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    shadow.setAttribute("d", d);
+    shadow.setAttribute("stroke", "rgba(0,0,0,0.55)");
+    shadow.setAttribute("stroke-width", "7");
+    shadow.setAttribute("fill", "none");
+    shadow.setAttribute("stroke-linecap", "round");
+
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", d);
+    path.setAttribute("stroke", conn.color);
+    path.setAttribute("stroke-width", "4");
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke-linecap", "round");
+
+    wiresSvg.appendChild(shadow);
+    wiresSvg.appendChild(path);
+  });
+}
+
+function updateUI() {
+  document.getElementById("step-total").textContent = STEPS.length;
+  if (currentStep >= STEPS.length) {
+    document.getElementById("step-num").textContent = STEPS.length;
+    document.getElementById("task-text").textContent = "УИП (ПИТ) жабдуусун чогултуу толук аяктады!";
+    document.getElementById("task-hint").textContent = "Бардык түзүлүштөр туура туташтырылды. Кабелдердин жайгашуусун көрүү үчүн блокторду жылдырып көрүңүз.";
+  } else {
+    document.getElementById("step-num").textContent = currentStep + 1;
+    document.getElementById("task-text").textContent = STEPS[currentStep].text;
+    document.getElementById("task-hint").textContent = STEPS[currentStep].hint;
+  }
+}
+
+function enableDragging() {
+  const draggables = document.querySelectorAll(".hw-unit, .prop-item");
+  draggables.forEach(item => {
+    const handle = item.classList.contains("hw-unit") ? item.querySelector(".drag-handle") : item;
+    let startX = 0, startY = 0, origLeft = 0, origTop = 0, moved = false;
+
+    handle.addEventListener("pointerdown", e => {
+      if (e.target.closest(".port")) return;
+      moved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      origLeft = item.offsetLeft;
+      origTop = item.offsetTop;
+      item.classList.add("dragging");
+      handle.setPointerCapture(e.pointerId);
+
+      const onMove = ev => {
+        const dx = ev.clientX - startX;
+        const dy = ev.clientY - startY;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+        const maxLeft = workbench.clientWidth - item.offsetWidth;
+        const maxTop = workbench.clientHeight - item.offsetHeight;
+        item.style.left = Math.max(0, Math.min(maxLeft, origLeft + dx)) + "px";
+        item.style.top = Math.max(0, Math.min(maxTop, origTop + dy)) + "px";
+        drawWires();
+      };
+
+      const onUp = ev => {
+        item.classList.remove("dragging");
+        handle.releasePointerCapture(ev.pointerId);
+        handle.removeEventListener("pointermove", onMove);
+        handle.removeEventListener("pointerup", onUp);
+
+        if (item.classList.contains("prop-item") && moved) {
+          item.style.visibility = "hidden";
+          const targetEl = document.elementFromPoint(ev.clientX, ev.clientY);
+          item.style.visibility = "visible";
+          const targetPort = targetEl ? targetEl.closest(".port") : null;
+          if (targetPort) {
+            clearSelection();
+            selectedPort = item.dataset.port;
+            handlePortAction(targetPort.dataset.port);
+          }
+        } else if (item.classList.contains("prop-item") && !moved) {
+          handlePortAction(item.dataset.port);
+        }
+      };
+
+      handle.addEventListener("pointermove", onMove);
+      handle.addEventListener("pointerup", onUp);
+    });
+  });
+
+  document.querySelectorAll(".port").forEach(portEl => {
+    portEl.addEventListener("click", () => handlePortAction(portEl.dataset.port));
+  });
+}
+
+function resetGame() {
+  currentStep = 0;
+  errors = 0;
+  connections = [];
+  clearSelection();
+  document.getElementById("err-count").textContent = "0";
+  feedbackEl.className = "feedback";
+  wiresSvg.innerHTML = "";
+
+  STEPS.forEach(s => {
+    if (s.subTasks) s.subTasks.forEach(st => st.done = false);
+  });
+
+  document.querySelectorAll(".port, .prop-item").forEach(el => {
+    el.classList.remove("connected", "selected", "error", "used");
+  });
+
+  document.getElementById("bat-meter").classList.remove("on");
+  document.getElementById("bat-label").textContent = "220V тармагы: ЖОК";
+  document.getElementById("bat-label").style.color = "#94a3b8";
+
+  const scr = document.getElementById("uip-screen");
+  scr.classList.remove("powered");
+  document.getElementById("uip-status").textContent = "● КУБАТ ӨЧҮРҮЛГӨН";
+  document.getElementById("uip-main").textContent = "24V кубатын күтүүдө...";
+  document.getElementById("uip-sub").textContent = "УШК • Шайлоочуларды идентификациялоо";
+
+  document.getElementById("led-lan").classList.remove("on");
+  document.getElementById("led-net").classList.remove("on");
+
+  const mon = document.getElementById("mon-display");
+  mon.classList.remove("active");
+  mon.textContent = "HDMI СИГНАЛЫ ЖОК";
+
+  updateUI();
+}
+
+// Телефон үчүн: тар экранда блоктор бир тилкеге тизилет (жалпы нускада жылдырууга болот)
+const BENCH_ORDER = ["ext-card", "unit-uip", "ext-220", "unit-bat", "ext-wan", "unit-modem", "unit-monitor"];
+const DESK_POS = {};
+BENCH_ORDER.forEach(id => { const el = document.getElementById(id); DESK_POS[id] = [el.style.left, el.style.top]; });
+let narrowMode = null;
+function layoutBench() {
+  const narrow = workbench.clientWidth < 900;
+  if (narrow === narrowMode) return;
+  narrowMode = narrow;
+  const els = BENCH_ORDER.map(id => document.getElementById(id));
+  if (!narrow) {
+    els.forEach(el => { el.style.left = DESK_POS[el.id][0]; el.style.top = DESK_POS[el.id][1]; });
+    workbench.style.height = "";
+  } else {
+    let y = 12;
+    els.forEach(el => {
+      el.style.left = Math.max(6, Math.round((workbench.clientWidth - el.offsetWidth) / 2)) + "px";
+      el.style.top = y + "px";
+      y += el.offsetHeight + 16;
+    });
+    workbench.style.height = y + "px";
+  }
+  drawWires();
+}
+
+window.addEventListener("resize", () => { layoutBench(); drawWires(); });
+layoutBench();
+enableDragging();
+updateUI();
+</script>
+</body>
+</html>

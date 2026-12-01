@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Операторлор үчүн тесттер</title>
+<title>Операторлор үчүн тесттер жана оюндар</title>
 <style>
   :root { color-scheme: dark; --bg:#07142b; --card:#0e2347; --line:#223b66; --fg:#f4f7fc; --muted:#9db0cf; --gold:#fbbf24; }
   * { box-sizing: border-box; }
@@ -14,6 +14,7 @@
   h1 { margin:0; font-size:20px; line-height:1.25; }
   small { display:block; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--gold); }
   p.lead { color:var(--muted); margin:0 0 22px; }
+  h2 { margin:26px 0 10px; font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
   a.t { display:block; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px 20px; margin-bottom:12px; color:inherit; text-decoration:none; }
   a.t:hover, a.t:focus-visible { border-color:var(--gold); outline:none; }
   a.t b { display:block; font-size:18px; margin-bottom:2px; }
@@ -23,10 +24,28 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><div class="badge">УИП</div><div><small>Шайлоо жабдуулары</small><h1>Операторлор үчүн тесттер</h1></div></div>
-  <p class="lead">Тестти танда, аты-жөнүңдү жаз да, суроолорго жооп бер. Жыйынтык акырында көрүнөт.</p>
-  <a class="t" href="pit/index.html"><em>Баштоо →</em><b>ПИТ жабдууларын чогултуу</b><span>ПИТ-түзүлүш, смарт-батарея жана LTE модем • 10 суроо</span></a>
-  <a class="t" href="errors/index.html"><em>Баштоо →</em><b>Жабдуулардагы каталарды чечүү</b><span>Экрандагы билдирүүлөр жана ката коддору • 11 суроо</span></a>
+  <div class="top"><div class="badge">УИП</div><div><small>Шайлоо жабдуулары</small><h1>Операторлор үчүн тесттер жана оюндар</h1></div></div>
+  <p class="lead">Тестти же оюнду танда. Тесттерде аты-жөнүңдү жазып, суроолорго жооп бересиң, жыйынтык акырында көрүнөт.</p>
+  <div id="list"></div>
+  <noscript><p class="lead">Бул баракты көрүү үчүн JavaScript керек.</p></noscript>
 </div>
+<script src="list.js"></script>
+<script>
+  const SECTIONS = [['tests', 'Тесттер'], ['games', 'Оюндар жана тренажёрлор']];
+  const root = document.getElementById('list');
+  (window.ITEMS || []).length || (root.textContent = 'Тизме бош. list.js файлын текшериңиз.');
+  SECTIONS.forEach(([key, title]) => {
+    const items = (window.ITEMS || []).filter(i => i.section === key);
+    if (!items.length) return;
+    const h = document.createElement('h2'); h.textContent = title; root.appendChild(h);
+    items.forEach(i => {
+      const a = document.createElement('a'); a.className = 't'; a.href = i.href;
+      const em = document.createElement('em'); em.textContent = 'Баштоо →';
+      const b = document.createElement('b'); b.textContent = i.title;
+      const s = document.createElement('span'); s.textContent = i.desc;
+      a.append(em, b, s); root.appendChild(a);
+    });
+  });
+</script>
 </body>
 </html>
