@@ -17,7 +17,7 @@ window.ITEMS = [
     section: 'tests',
     title: 'УИП операторунун интерактивдүү тести',
     desc: 'Этика, аутентификация, биометрия, принтер, ECF каталары • 18 суроо',
-    href: 'uip-test/index.html'
+    href: 'uip-operator-quiz.html'
   },
   {
     section: 'games',
