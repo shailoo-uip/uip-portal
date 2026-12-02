@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="handbook">
+  <title>АСУ операторунун билимин текшерүү тести</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans:wght@400;600;700;800&family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Handbook style tokens */
+      --background: #ffffff;
+      --surface-container-low: #f3f2f1;
+      --surface-container: #e8e7e5;
+      --surface-container-high: #dbdad9;
+
+      --on-surface: #0b0c0c;
+      --on-surface-variant: #505a5f;
+
+      --outline: #0b0c0c;
+      --outline-variant: #b1b4b6;
+
+      --primary: #162e51;
+      --on-primary: #ffffff;
+      --primary-container: #d2e2f1;
+      --on-primary-container: #0c2d4a;
+      --secondary: #4c2c92;
+      --tertiary: #1a569e;
+      --error: #d4351c;
+      --on-error: #ffffff;
+
+      --data-1: #1a569e;
+      --data-2: #c75a0a;
+      --data-3: #28a197;
+      --data-4: #4c2c92;
+      --data-context: #b1b4b6;
+
+      --font-headline: 'Noto Sans', 'Public Sans', sans-serif;
+      --font-body: 'Noto Sans', 'Public Sans', sans-serif;
+      --font-label: 'Noto Sans', 'Public Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --rounded: 0;
+      --rounded-lg: 0;
+      --rounded-full: 0;
+
+      --top-index-rule: 6px solid var(--primary);
+      --inset-rule: 5px solid var(--tertiary);
+      --inset-rule-error: 5px solid var(--error);
+      --inset-rule-positive: 5px solid var(--positive);
+      --button-ground: 0 2px 0 #091526;
+      --button-ground-secondary: 0 2px 0 #858686;
+      --focus-yellow: #ffdd00;
+      --focus-ring: 3px solid var(--focus-yellow);
+      --focus-bar: inset 0 0 0 2px var(--on-surface);
+      --focus-underline: 0 -2px var(--focus-yellow), 0 4px var(--on-surface);
+
+      /* 3. Shared tokens */
+      --positive: #00703c;
+      --positive-container: #e4f2eb;
+      --warning: #9a4700;
+      --warning-container: #fdf3e7;
+      --error-container: #fdf2f0;
+      --focus: #ffdd00;
+
+      /* Type scale for Focused Tool */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus treatment (Handbook #4) */
+    button:focus-visible,
+    summary:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+      box-shadow: var(--focus-bar);
+    }
+
+    /* Top index header (Handbook #1) */
+    .index-header {
+      border-top: var(--top-index-rule);
+      border-bottom: 1px solid var(--on-surface);
+      padding: var(--space-sm) 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+
+    .page-header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .page-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.15;
+      margin: 0;
+      letter-spacing: 0;
+      color: var(--on-surface);
+    }
+
+    .page-lede {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+      max-width: 68ch;
+      line-height: 1.5;
+    }
+
+    /* Asymmetric 2-column workspace (two-thirds / one-third) */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(290px, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .main-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    /* Section headings */
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 800;
+      line-height: 1.2;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 700;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      margin-bottom: var(--space-sm);
+    }
+
+    .hint-text {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Step badges */
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 800;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Inset callouts (Handbook #2) */
+    .inset {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .inset--positive {
+      border-left: var(--inset-rule-positive);
+      background: var(--positive-container);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .inset--error {
+      border-left: var(--inset-rule-error);
+      background: var(--background);
+      padding: var(--space-md) var(--space-lg);
+      border-top: 1px solid var(--outline-variant);
+      border-right: 1px solid var(--outline-variant);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    /* Grounded action buttons (Handbook #3) */
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      font-weight: 600;
+      font-size: var(--body-size);
+      line-height: 1.2;
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 0;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      box-shadow: var(--button-ground);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .button:hover:not(:disabled) {
+      background: var(--on-primary-container);
+    }
+
+    .button:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .button--secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--button-ground-secondary);
+    }
+
+    .button--secondary:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .button--error-drill {
+      background: var(--background);
+      color: var(--error);
+      box-shadow: inset 0 0 0 2px var(--error), var(--button-ground-secondary);
+    }
+
+    .button--error-drill:hover:not(:disabled) {
+      background: var(--error-container);
+    }
+
+    .button--error-drill.is-active {
+      background: var(--error);
+      color: var(--on-error);
+      box-shadow: var(--button-ground);
+    }
+
+    /* Topic filter bar */
+    .filter-panel {
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-md);
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .filter-chip {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--background);
+      color: var(--on-surface);
+      border: 0;
+      box-shadow: inset 0 0 0 1px var(--outline-variant);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .filter-chip:hover {
+      background: var(--surface-container-low);
+    }
+
+    .filter-chip.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: inset 0 0 0 2px var(--primary);
+      font-weight: 700;
+    }
+
+    /* Question navigator strip */
+    .nav-strip-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .nav-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .q-num-btn {
+      min-height: 38px;
+      padding: 0;
+      border: 0;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      box-shadow: inset 0 0 0 1px var(--outline-variant);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .q-num-btn:hover {
+      background: var(--surface-container);
+    }
+
+    .q-num-btn.is-correct {
+      background: var(--positive-container);
+      color: var(--positive);
+      box-shadow: inset 0 0 0 1px var(--positive);
+    }
+
+    .q-num-btn.is-wrong {
+      background: var(--background);
+      color: var(--error);
+      box-shadow: inset 0 0 0 2px var(--error);
+    }
+
+    .q-num-btn.is-current {
+      box-shadow: inset 0 0 0 3px var(--primary);
+      font-weight: 800;
+    }
+
+    /* Question card */
+    .question-box {
+      border-top: 2px solid var(--on-surface);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .question-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .question-meta-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .topic-tag {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+
+    .visual-tag {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+
+    .question-text {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.3;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    /* Visual SVG figure wrapper */
+    .visual-figure {
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      padding: var(--space-md);
+    }
+
+    .visual-figure svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .visual-caption {
+      margin: var(--space-sm) 0 0 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Answer option buttons */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .option-btn {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+      width: 100%;
+      min-height: 48px;
+      padding: var(--space-md);
+      background: var(--background);
+      color: var(--on-surface);
+      border: 0;
+      box-shadow: inset 0 0 0 2px var(--outline);
+      text-align: left;
+      font-size: var(--body-size);
+      line-height: 1.45;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: var(--surface-container-low);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 800;
+      font-size: 0.875rem;
+      box-shadow: inset 0 0 0 1px var(--outline-variant);
+    }
+
+    .option-btn.is-correct-choice {
+      background: var(--positive-container);
+      box-shadow: inset 0 0 0 2px var(--positive);
+    }
+
+    .option-btn.is-correct-choice .option-letter {
+      background: var(--positive);
+      color: var(--on-primary);
+      box-shadow: none;
+    }
+
+    .option-btn.is-wrong-choice {
+      background: var(--background);
+      box-shadow: inset 0 0 0 2px var(--error);
+    }
+
+    .option-btn.is-wrong-choice .option-letter {
+      background: var(--error);
+      color: var(--on-error);
+      box-shadow: none;
+    }
+
+    .option-status {
+      display: block;
+      font-weight: 700;
+      font-size: 0.8125rem;
+      margin-top: var(--space-xs);
+    }
+
+    .option-status--ok { color: var(--positive); }
+    .option-status--err { color: var(--error); }
+
+    /* Feedback callout */
+    .feedback-box {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .feedback-heading {
+      font-weight: 800;
+      font-size: var(--subhead-size);
+      margin: 0;
+    }
+
+    .feedback-heading--ok { color: var(--positive); }
+    .feedback-heading--err { color: var(--error); }
+
+    .feedback-body {
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .feedback-source {
+      margin: var(--space-xs) 0 0 0;
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+
+    /* Question action row (flush left) */
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+      padding-top: var(--space-sm);
+    }
+
+    /* Scoreboard side panel */
+    .key-figure-label {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      font-weight: 700;
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .key-figure-value {
+      font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin: 0 0 var(--space-xs) 0;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .verdict-badge {
+      display: inline-block;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+      font-weight: 700;
+      margin-bottom: var(--space-sm);
+    }
+
+    .verdict--neutral { background: var(--primary-container); color: var(--on-primary-container); }
+    .verdict--pass { background: var(--positive-container); color: var(--positive); }
+    .verdict--warn { background: var(--warning-container); color: var(--warning); }
+    .verdict--fail { background: var(--background); color: var(--error); box-shadow: inset 0 0 0 1px var(--error); }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-container-high);
+      display: flex;
+      overflow: hidden;
+      margin: var(--space-sm) 0;
+    }
+
+    .progress-fill-ok {
+      background: var(--positive);
+      height: 100%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .progress-fill-err {
+      background: var(--error);
+      height: 100%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .stats-summary-list {
+      margin: var(--space-sm) 0 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .stats-summary-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: var(--space-xs) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stats-summary-list li:last-child {
+      border-bottom: 0;
+    }
+
+    /* Ruled Handbook table */
+    .handbook-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    .handbook-table th {
+      text-align: left;
+      font-weight: 700;
+      padding: var(--space-sm) var(--space-xs);
+      border-bottom: 2px solid var(--on-surface);
+      color: var(--on-surface);
+    }
+
+    .handbook-table td {
+      padding: var(--space-sm) var(--space-xs);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: middle;
+    }
+
+    .handbook-table td.num,
+    .handbook-table th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .topic-link-btn {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: var(--tertiary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-weight: 600;
+      font-size: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .topic-link-btn:hover {
+      text-decoration-thickness: 3px;
+    }
+
+    .side-actions {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .inline-status {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--positive);
+      min-height: 1.25rem;
+    }
+
+    /* Bottom full-width sections */
+    .full-section {
+      border-top: 2px solid var(--on-surface);
+      padding-top: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .error-log-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .error-item {
+      border-left: var(--inset-rule-error);
+      border-top: 1px solid var(--outline-variant);
+      border-right: 1px solid var(--outline-variant);
+      border-bottom: 1px solid var(--outline-variant);
+      background: var(--background);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .error-item-q {
+      font-weight: 700;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .error-item-line {
+      margin: 0;
+      font-size: 0.875rem;
+    }
+
+    .error-item-line--bad { color: var(--error); font-weight: 600; }
+    .error-item-line--good { color: var(--positive); font-weight: 600; }
+
+    .footer-note {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-md);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    @media (max-width: 900px) {
+      .workspace-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .option-btn {
+        padding: var(--space-sm);
+        gap: var(--space-sm);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Top Index Rule -->
+    <div class="index-header">
+      <span>АСУ ОПЕРАТОРУНУН БИЛИМИН ТЕКШЕРҮҮ ТЕСТИ · 2026</span>
+    </div>
+
+    <header class="page-header">
+      <h1 class="page-title">АСУ операторунун билимин текшерүү тести</h1>
+      <p class="page-lede">
+        Автоматтык-эсептөөчү урнаны (АСУ) даярдоо, кураштыруу, смарт-карта менен авторизациялоо, ECF топтомун жаңылоо, CIS сенсорун тазалоо жана добуш берүүнү аяктоо боюнча 24 суроолук интерактивдүү текшерүү.
+      </p>
+    </header>
+
+    <main class="workspace-grid">
+      <!-- Left Primary Column: Filter + Interactive Question Card -->
+      <section class="main-column" aria-label="Тест суроолору">
+        <div class="filter-panel">
+          <span class="field-label" id="filter-label">Теманы же машыгуу режимин тандаңыз</span>
+          <div class="filter-row" role="group" aria-labelledby="filter-label" id="topic-filters"></div>
+        </div>
+
+        <div class="nav-strip-wrap">
+          <span class="hint-text" id="nav-strip-hint">Суроо номерин басып, түз өтүңүз:</span>
+          <div class="nav-strip" id="question-nav" aria-labelledby="nav-strip-hint"></div>
+        </div>
+
+        <article class="question-box" id="question-container" aria-live="polite">
+          <!-- Rendered dynamically -->
+        </article>
+      </section>
+
+      <!-- Right Secondary Column: Live Scoreboard & Topic Breakdown -->
+      <aside class="side-column" aria-label="Жыйынтык жана статистика">
+        <div class="inset" id="scoreboard-panel">
+          <p class="key-figure-label">Учурдагы жыйынтык</p>
+          <p class="key-figure-value" id="score-headline">0 / 24 (0%)</p>
+          <span class="verdict-badge verdict--neutral" id="score-verdict">Сынак баштала элек</span>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill-ok" id="bar-ok" style="width: 0%"></div>
+            <div class="progress-fill-err" id="bar-err" style="width: 0%"></div>
+          </div>
+          <ul class="stats-summary-list">
+            <li><span>Жооп берилди:</span><strong id="stat-answered">0 / 24</strong></li>
+            <li><span>Туура жооптор:</span><strong id="stat-correct">0</strong></li>
+            <li><span>Каталар:</span><strong id="stat-wrong">0</strong></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="section-title" style="margin-bottom: var(--space-sm);">Темалар боюнча көрсөткүч</h2>
+          <table class="handbook-table">
+            <thead>
+              <tr>
+                <th>Тема</th>
+                <th class="num">Туура</th>
+                <th class="num">%</th>
+              </tr>
+            </thead>
+            <tbody id="topic-breakdown-body"></tbody>
+          </table>
+        </div>
+
+        <div class="side-actions">
+          <button type="button" class="button button--error-drill" id="btn-error-drill" onclick="toggleErrorDrill()" disabled>
+            Каталар менен иштөө (0)
+          </button>
+          <button type="button" class="button button--secondary" onclick="exportReport()">
+            Жыйынтыкты жүктөө (.txt)
+          </button>
+          <button type="button" class="button button--secondary" id="btn-reset" onclick="resetQuiz(this)">
+            Тестти кайра баштоо
+          </button>
+          <div class="inline-status" id="side-status" role="status" aria-live="polite"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bottom Full Section 1: Error Review Log -->
+    <section class="full-section" aria-label="Каталар менен иштөө журналы">
+      <div>
+        <h2 class="section-title">Каталар менен иштөө (Талдоо журналы)</h2>
+        <p class="hint-text" id="error-log-subtitle">
+          Туура эмес берилген жооптор ушул жерде автоматтык түрдө топтолот. Ар бир катаны талдап, жогорудагы «Каталар менен иштөө» режими аркылуу кайра тапшырып оңдой аласыз.
+        </p>
+      </div>
+      <div id="error-log-container"></div>
+    </section>
+
+    <footer class="footer-note">
+      Маалымат булагы: «Автоматтык-эсептөөчү урна менен иштөө боюнча кыскача колдонмо». Операторлорду даярдоо жана өзүн-өзү текшерүү үчүн түзүлдү.
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const TOPICS = [
+      { id: `prep`, title: `1. АСУну даярдоо`, short: `1. Даярдоо` },
+      { id: `assembly`, title: `2. Кураштыруу`, short: `2. Кураштыруу` },
+      { id: `auth`, title: `3. Смарт-карта & Баштоо`, short: `3. Авторизация` },
+      { id: `ecf`, title: `4. ECF топтомун жаңылоо`, short: `4. ECF жаңылоо` },
+      { id: `cis`, title: `5. CIS & Бюллетень`, short: `5. CIS & Бюллетень` },
+      { id: `finish`, title: `6. Аяктоо & Протокол`, short: `6. Аяктоо` }
+    ];
+
+    const QUESTIONS = [
+      // 1. АСУну даярдоо
+      {
+        id: `q1`,
+        topic: `prep`,
+        question: `Шайлоого 1 күн калганда модемдин АСУга туура туташкандыгын кандай белги боюнча текшерүү керек?`,
+        options: [
+          `Модемдин индикаторунун эки лампочкасы күйүп-өчүп турушу керек`,
+          `Модемдин бир гана кызыл лампочкасы туруктуу күйүп турушу керек`,
+          `Бардык индикаторлор өчүк абалда болушу зарыл`,
+          `Экранда «SIM-карта өчүрүлгөн» деген жазуу чыгышы керек`
+        ],
+        correct: 0,
+        explanation: `Модем АСУга туура туташканда модемдин индикаторунун эки лампочкасы тең (жашыл жана кызгылт сары түстө) күйүп-өчүп турушу керек.`,
+        source: `Булак: 1-бөлүм «Алдын-ала даярдоо», 1-бет; 13-бөлүм, 29-бет`
+      },
+      {
+        id: `q2`,
+        topic: `prep`,
+        question: `Шайлоого 1 күн калганда жалпы тестирлөөдөн кийин эмне үчүн «тесттик шайлоонун добуш берүүсүн милдеттүү түрдө аяктоо» талап кылынат?`,
+        options: [
+          `Эгер тестирлөө өнөктүгү аяктабаса, добуш берүү күнү нөл чек басылбайт`,
+          `Тестирлөө аяктабаса, АСУнун арткы капкагы ачкыч менен бекитилбей калат`,
+          `Принтердеги термалдык кагаздын рулонун үнөмдөө үчүн`,
+          `Смарт-картадагы тил жөндөөлөрүн өчүрүү үчүн`
+        ],
+        correct: 0,
+        explanation: `Тестирлөө аяктагандан кийин добуш берүү күнүнө бир күн калганда мурунку добуш берүү аяктагандыгын сөзсүз текшерүү зарыл. Тестирлөө өнөктүгү аяктабаса, добуш берүү күнү нөл чек басылбайт.`,
+        source: `Булак: 1-бөлүм, 1-бет; 14-бөлүм «АСУну иштетүүдөгү көйгөйлөр», 31-бет`
+      },
+      {
+        id: `q3`,
+        topic: `prep`,
+        question: `Жабдууну текшерүү тизмесине ылайык, АСУ комплектинде канча даана USB флеш-карта болушу керек жана CIS тазалагыч кайда жайгашкан?`,
+        options: [
+          `2 даана USB флеш-карта; CIS тазалагыч сканердин ичинде жайгашкан`,
+          `1 даана USB флеш-карта; CIS тазалагыч модемдин кутусунда болот`,
+          `3 даана USB флеш-карта; CIS тазалагыч үкөктүн түбүндө жайгашкан`,
+          `2 даана USB флеш-карта; CIS тазалагыч электр адаптерине туташтырылат`
+        ],
+        correct: 0,
+        explanation: `Жабдууну текшерүү тизмесинде 2 даана USB флеш-карта, SD карта, администратордун смарт-картасы бар экени жана CIS тазалагыч сканердин ичинде жайгашканы көрсөтүлгөн.`,
+        source: `Булак: 1-бөлүм «Жабдууну текшерүү», 3-бет`
+      },
+      {
+        id: `q4`,
+        topic: `prep`,
+        question: `Шайлоо участкасында интернет сигналы начар же жок болсо, ошондой эле шайлоо күнү SIM-картанын активдүүлүгүн текшерүү үчүн оператор эмне кылышы керек?`,
+        options: [
+          `Алдын ала сигналы бар жайды таап, ал эми SIM-картаны башка түзмөккө (телефон же планшетке) салып интернетти текшерүү керек`,
+          `Модемди добуш берүү бүткүчө АСУга туташтырып, кайра-кайра өчүрүп-күйгүзүү керек`,
+          `Добуш берүү жыйынтыктарын жөнөтпөй эле АСУну өчүрүп салуу керек`,
+          `SIM-картаны АСУнун SD карта уячасына салып текшерүү зарыл`
+        ],
+        correct: 0,
+        explanation: `SIM-картаны модемге орнотуудан мурун анын иштешин башка түзмөктө (планшет же уюлдук телефондо) текшерүү зарыл. Интернет жок участкада алдын ала сигналы күчтүү жайды (же участокту) аныктап коюу керек.`,
+        source: `Булак: 1-бөлүм, 1-бет; 13-бөлүм «Модемди орнотуу», 30-бет`
+      },
+
+      // 2. Кураштыруу
+      {
+        id: `q5`,
+        topic: `assembly`,
+        visualType: `thermal`,
+        visualCaption: `1-сүрөт: Принтерге термалдык кагаз рулонун орнотуу багыттары (А жана Б)`,
+        question: `Сүрөттү караңыз. АСУну туташтыргандан кийин принтерге термалдык кагаз рулонун кайсы ыкма (А же Б) боюнча туура салуу керек?`,
+        options: [
+          `А варианты туура: кагаз рулондун астынан чыгып турушу керек`,
+          `Б варианты туура: кагаз рулондун үстүнөн чыгып турушу керек`,
+          `Кагаздын багыты маанилүү эмес, каалагандай салууга болот`,
+          `Термалдык кагазды АСУну электр тармагына туташтырганга чейин салуу зарыл`
+        ],
+        correct: 0,
+        explanation: `АСУну туташтыргандан кийин гана рулондогу кагазды принтерге салыңыз. Принтердеги кагаз рулондун АСТЫНАН чыгып турушу керек.`,
+        source: `Булак: 2-бөлүм «Кураштыруу», 12-пункт, 8-бет`
+      },
+      {
+        id: `q6`,
+        topic: `assembly`,
+        visualType: `ports`,
+        visualCaption: `2-сүрөт: АСУнун туташтыруу уячалары жана портторунун схемасы`,
+        question: `Сүрөттөгү АСУнун панелинде электр камсыздандыруу адаптери кайсы портко туташтырылат?`,
+        options: [
+          `Кызыл болуп белгиленген электр портуна`,
+          `LAN интернет кабелинин портуна`,
+          `USB флеш-карта салынуучу уячага`,
+          `Администратордун смарт-карта слотуна`
+        ],
+        correct: 0,
+        explanation: `Электр камсыздандыруу адаптерин кызыл болуп белгиленген портко туташтыруу керек.`,
+        source: `Булак: 2-бөлүм «Кураштыруу», 8-пункт, 6-бет`
+      },
+      {
+        id: `q7`,
+        topic: `assembly`,
+        question: `Модемдин иштөө абалын текшергенден кийин оператор добуш берүү учурунда модем боюнча кайсы эрежени так сактоого тийиш?`,
+        options: [
+          `Модемди өчүрүп коюу керек; добуш берүү учурунда модемдин LAN кабелин АСУга туташтырбоо зарыл`,
+          `Добуш берүү жүрүп жатканда модемди дайыма АСУга туташтырып коюу керек`,
+          `Модемдин LAN кабелин №1 портко сайып, күн бою күйгүзүп калтыруу керек`,
+          `Модемди үкөктүн ичине салып пломбалоо зарыл`
+        ],
+        correct: 0,
+        explanation: `Модемдин иштөө абалын текшергенден кийин аны өчүрүңүз. Добуш берүү учурунда модемдин LAN кабелин АСУга туташтырбаңыз — аны идентификация бүтүп, добуш берүү аяктагандан кийин гана туташтырыңыз.`,
+        source: `Булак: 2-бөлүм, 7-бет; 11-бөлүм, 26-бет`
+      },
+      {
+        id: `q8`,
+        topic: `assembly`,
+        question: `Оптикалык сканерди үкөктүн корпусу менен туташтыргандан кийинки туура кадамдар кайсы?`,
+        options: [
+          `Ачкыч менен бекитип эки бөлүктүн туташканын бекемдөө, андан соң капкакты жаап, жылчыкты ачып, капкакты жана урнаны пломбалоо`,
+          `Пломбаны добуш берүү аяктагандан кийин гана коюу`,
+          `Сканердин лотогун алып салып, үкөктүн капкагын ачык калтыруу`,
+          `Арткы капкакты ачкыч менен бекитпей эле калтыруу`
+        ],
+        correct: 0,
+        explanation: `Корпусту сканер менен туташтыргандан кийин ачкыч менен бекитип бекемдеп, негизги капкакты жаап, бюллетендерди берүү үчүн жылчыкты ачып, капкакты жана урнаны пломбалоо зарыл.`,
+        source: `Булак: 2-бөлүм «Кураштыруу», 3–5-пункттар, 5-бет`
+      },
+
+      // 3. Смарт-карта менен авторизациялоо
+      {
+        id: `q9`,
+        topic: `auth`,
+        question: `АСУну ишке киргизүүдө тилди тандагандан кийин администратордун смарт-картасын слотко салганда эмне болот?`,
+        options: [
+          `Администратор картасын салганда АСУ автоматтык түрдө ачылат`,
+          `Система дароо добуш берүүнү аяктап, жыйынтыкты серверге жөнөтөт`,
+          `Принтер автоматтык түрдө 10 даана нөл чек басып чыгарат`,
+          `АСУ өчүп, кайра күйгүзүүнү талап кылат`
+        ],
+        correct: 0,
+        explanation: `3-бөлүмгө («Баштоо») ылайык, АСУну жандырып, тилди (кыргыз же орус) тандагандан кийин администратор картасын слотко салганда АСУ автоматтык түрдө ачылат.`,
+        source: `Булак: 3-бөлүм «Баштоо», 1–4-пункттар, 8-бет`
+      },
+      {
+        id: `q10`,
+        topic: `auth`,
+        question: `«Добуш берүүнү баштоо» баскычын басардан мурун оператор экрандагы кайсы маалыматтардын шайкештигин текшериши керек?`,
+        options: [
+          `Шайлоо күнүн, УШК номерин, убакытты жана мандаттарды`,
+          `Модемдин өндүрүүчүсүн жана кагаз рулонунун узундугун`,
+          `Тек гана экрандын жарыктыгын жана үнүн`,
+          `Мурунку шайлоонун жыйынтыктоочу протоколдорун`
+        ],
+        correct: 0,
+        explanation: `УШК номерин киргизип, күндү-убакытты «Ооба» баскычы менен ырастагандан кийин шайлоо жөнүндө маалыматтын шайкештигин (шайлоо күнү, УШК номери, мандаттар) текшерүү милдеттүү.`,
+        source: `Булак: 5-бөлүм «Баштоо», 5–7-пункттар, 11–12-беттер`
+      },
+      {
+        id: `q11`,
+        topic: `auth`,
+        question: `Парламенттик жана Президенттик шайлоону өткөрүү учурунда «Баш тарткан талапкерлерди ырастоо жана сактоо» (8-пункт) функциясы кандай колдонулат?`,
+        options: [
+          `Парламенттик жана Президенттик шайлоолордо бул функция колдонулбайт`,
+          `Ар бир добуш берүүчүдөн кийин сөзсүз колдонулат`,
+          `Добуш берүү аяктагандан кийин протоколду жок кылуу үчүн колдонулат`,
+          `Модемди өчүрүү үчүн гана колдонулат`
+        ],
+        correct: 0,
+        explanation: `Колдонмонун 12-бетиндеги эскертүүдө: «Парламенттик жана Президенттик шайлоону өткөрүү учурда, 8-пунктта баяндалган функция колдонулбайт (өз талапкерлигин алып салган талапкерди каттоо)» деп көрсөтүлгөн.`,
+        source: `Булак: 5-бөлүм «Баштоо», 12-бет`
+      },
+      {
+        id: `q12`,
+        topic: `auth`,
+        question: `Баштапкы отчеттун (нөл чектин) зарыл болгон көчүрмөлөрүн басып чыгаргандан кийин АСУда эмне болот?`,
+        options: [
+          `Эсеп кагазга басып чыгарылгандан кийин экран автоматтык түрдө добуш берүүнүн башталышына өтөт`,
+          `АСУ автоматтык түрдө өчүп калат`,
+          `Система серверден жаңы ECF топтомун кайра жүктөй баштайт`,
+          `Смарт-картаны эки жолу кайра салууну талап кылат`
+        ],
+        correct: 0,
+        explanation: `5-бөлүмдүн 10-пунктуна ылайык, баштапкы отчет кагазга басып чыгарылгандан кийин экран автоматтык түрдө добуш берүүнүн башталышына өтөт.`,
+        source: `Булак: 5-бөлүм «Баштоо», 10-пункт, 12-бет`
+      },
+
+      // 4. ECF топтомун жаңылоо
+      {
+        id: `q13`,
+        topic: `ecf`,
+        visualType: `ecf`,
+        visualCaption: `3-сүрөт: ECF топтомун жаңылоо терезеси жана шайлоо кампаниясынын аталышын текшерүү`,
+        question: `Сүрөттөгүдөй ECF топтому ийгиликтүү жүктөлүп, экрандын сол жагында шайлоо кампаниясынын аталышы көрсөтүлгөндөн кийин оператор аны эмне менен салыштырып текшериши керек?`,
+        options: [
+          `Системалык администратор WhatsApp тобуна жөнөткөн актуалдуу шайлоо кампаниясынын аталышы менен`,
+          `Термалдык кагаздын рулонундагы сериялык номер менен`,
+          `Үкөктүн пломбасынын номери менен`,
+          `Мурунку жылдагы шайлоонун архивдик протоколу менен`
+        ],
+        correct: 0,
+        explanation: `ECF топтому жүктөлгөндөн кийин экрандын сол жагында көрсөтүлгөн кампаниянын аталышын системалык администратор WhatsApp тобуна жөнөткөн актуалдуу аталыш менен салыштырып, тууралыгын текшерүү зарыл.`,
+        source: `Булак: 4-бөлүм «ECF топтомун автоматтык түрдө көчүрүү», 10-бет`
+      },
+      {
+        id: `q14`,
+        topic: `ecf`,
+        question: `ECF топтомун серверден көчүрүү жана USB флеш-картадагы файлды алмаштыруу процесси жүрүп жатканда операторго эмне кылууга ТЫЮУ САЛЫНАТ?`,
+        options: [
+          `Процесс толук аяктаганга чейин АСУну (АСУну) жана модемди өчүрүүгө`,
+          `АСУну электр тармагына туташтырып коюуга`,
+          `Модемди АСУга туташтырып коюуга`,
+          `Экрандагы прогресс тилкесин карап турууга`
+        ],
+        correct: 0,
+        explanation: `ECF топтому толук көчүрүлүп, текшерүү жыйынтыгы борбордук серверге жөнөтүлгөнгө чейин күтүү зарыл. Процесс аяктаганга чейин АСУну жана модемди өчүрбөңүз.`,
+        source: `Булак: 4-бөлүм, 9–10-беттер`
+      },
+      {
+        id: `q15`,
+        topic: `ecf`,
+        question: `Эгер АСУдагы ECF топтому сервердеги ECF топтомуна дал келсе, экранда кандай билдирүү пайда болот?`,
+        options: [
+          `«Жүктөлгөн ECF топтому актуалдуу» деген билдирүү чыгат, «Ооба» баскычын басып ишти улантасыз`,
+          `«Ката: USB флеш-карта жок» деген билдирүү чыгат`,
+          `Түзмөк автоматтык түрдө өчүрүлөт`,
+          `Смарт-карта блоктолуп калат`
+        ],
+        correct: 0,
+        explanation: `Эгерде АСУдагы ECF топтому сервердегиге дал келсе, экранда «Жүктөлгөн ECF топтому актуалдуу» деген билдирүү пайда болот; андан соң «Ооба» баскычын басып ишти улантуу керек.`,
+        source: `Булак: 9-бөлүм «ECF топтомун көчүрүүнүн нускамасы», 20-бет`
+      },
+      {
+        id: `q16`,
+        topic: `ecf`,
+        question: `«ECF жүктөө» аркылуу жаңы топтом жүктөлүп, экранда жашыл түстөгү «ECF жүктөө аяктады» билдирүүсү чыкканда «Ооба» баскычын басуу эмнеге алып келет?`,
+        options: [
+          `Жаңы жөндөөлөрдү жүктөө үчүн кирүү экранына кайтат`,
+          `Жыйынтыктоочу протоколду басып чыгарат`,
+          `Көчмө урнадагы бюллетендерди өткөрүү экранын ачат`,
+          `АСУнун бардык маалыматтарын тазалайт`
+        ],
+        correct: 0,
+        explanation: `ECF топтому ийгиликтүү жүктөлгөндө экранда жашыл түстөгү «ECF жүктөө аяктады» билдирүүсү пайда болот. Жаңы жөндөөлөрдү жүктөө үчүн кирүү экранына кайтуу максатында «Ооба» баскычын басыңыз.`,
+        source: `Булак: 9-бөлүм, 20-бет`
+      },
+
+      // 5. CIS сенсорун тазалоо & Бюллетень
+      {
+        id: `q17`,
+        topic: `cis`,
+        visualType: `cis`,
+        visualCaption: `4-сүрөт: CIS сенсорун тазалагандан кийинки сканерлөө сапатын текшерүү экраны`,
+        question: `Сүрөттө көрсөтүлгөндөй, ак кагаз менен текшерүүдө сол жактагы сканерленген сүрөт кирдеп, горизонталдык сызыктар пайда болсо, оператор эмне кылышы керек?`,
+        options: [
+          `«АЯКТОО» баскычын баспай туруп, CIS сенсорун кайра тазалап, текшерүүнү кайталашы керек`,
+          `Дароо «АЯКТОО» баскычын басып, добуш берүүнү башташы керек`,
+          `Сканерге көк түстөгү калем менен сызык чийип салышы керек`,
+          `Ак кагаздын ордуна термалдык чек тасмасын салышы керек`
+        ],
+        correct: 0,
+        explanation: `Эгерде CIS сенсору жетиштүү түрдө тазаланбаса, сол жактагы сканерленген сүрөт кирдеп, горизонталдык сызыктар же башка тоскоолдуктар пайда болушу мүмкүн. Бул учурда CIS сенсорун кайра тазалоо зарыл.`,
+        source: `Булак: 15-бөлүм «Cis сенсорун тазалоо», 3-кадам, 34-бет`
+      },
+      {
+        id: `q18`,
+        topic: `cis`,
+        question: `CIS сенсорун тазалоону аяктагандан кийин сапатты текшерүү үчүн салынуучу ак кагазды же добуш берүүчү барактын ак тарабын кантип салуу керек?`,
+        options: [
+          `Ак тарабын төмөн каратып эсептегичке салуу керек`,
+          `Ак тарабын өйдө каратып салуу керек`,
+          `Баракты эки бүктөп, лотоктун астына коюу керек`,
+          `Термалдык кагаздын рулонун салуу керек`
+        ],
+        correct: 0,
+        explanation: `15-бөлүмдүн 2-кадамына ылайык, CIS сенсорун тазалоону аяктагандан кийин ак кагазды же добуш берүүчү барактын ак тарабын төмөн каратып эсептегичке салуу зарыл.`,
+        source: `Булак: 15-бөлүм «Cis сенсорун тазалоо», 2-кадам, 34-бет`
+      },
+      {
+        id: `q19`,
+        topic: `cis`,
+        visualType: `ballots`,
+        visualCaption: `5-сүрөт: Бюллетендерде белги коюунун 4 үлгүсү (1–4)`,
+        question: `Сүрөттөгү 4 бюллетендин үлгүлөрүн караңыз. Колдонмонун эрежелерине ылайык, кайсы бюллетень АНЫК (жарактуу) деп эсептелет?`,
+        options: [
+          `1-бюллетень: талапкердин чарчысынын ичине √ белгиси туура коюлган (чарчыдан тышкары коюлган белги эсепке алынбайт)`,
+          `2-бюллетень: белги эки чарчынын ортосуна коюлган`,
+          `3-бюллетень: башка талапкердин чарчысынын ичинде кошумча чекит бар`,
+          `4-бюллетень: талапкердин жана «Бардыгына каршы» чарчысынын экөөнө тең белги коюлган`
+        ],
+        correct: 0,
+        explanation: `10-бөлүмгө ылайык, белги талапкердин чарчысынын ичине туура коюлуп, башка талапкердин тушунда чарчыдан тышкары коюлган белги болсо (1-үлгү), бюллетень анык болот. Эки чарчынын ортосу, кошумча чекит же эки талапкерди белгилөө бюллетенди жараксыз кылат.`,
+        source: `Булак: 10-бөлүм «Анык / Жараксыз бюллетендердин үлгүлөрү», 21–24-беттер`
+      },
+      {
+        id: `q20`,
+        topic: `cis`,
+        question: `Добуш берүүдө кандай калем колдонулат, ал канча убакытта алмаштырылат жана АСУ туура коюлган бюллетенди окубаса эмне кылуу керек?`,
+        options: [
+          `Кара капиллярдык калем (ар 3 саатта алмаштырылат); окубаса кайра 5 жолу салып көрүп, дагы окубаса УШК мүчөсүнөн жаңы бюллетень алынат`,
+          `Көк түстөгү маркер же шариктүү калем (ар 6 саатта алмаштырылат); окубаса АСУну өчүрүп салуу керек`,
+          `Кара капиллярдык калем (күнүнө 1 жолу); тыгылып калган бюллетенди АСУнун ичине түртүп киргизүү керек`,
+          `Көк калем колдонулат; 1 жолу гана салууга уруксат берилет`
+        ],
+        correct: 0,
+        explanation: `Кара түстөгү капиллярдык калем гана колдонулуп (көк калем/маркерге тыюу салынат!), ар бир 3 саат сайын алмаштырылат. АСУ бюллетенди окубаса, туруктуулугун текшерип 5 жолу кайра салып көрүңүз; окубаса УШК мүчөсүнөн жаңы бюллетень алыңыз. Тыгылган бюллетенди эч качан ичине түртпөңүз.`,
+        source: `Булак: 6-бөлүм, 13-бет; 11-бөлүм, 25-бет; 12-бөлүм, 27-бет`
+      },
+
+      // 6. Добуш берүүнү аяктоо & Протокол
+      {
+        id: `q21`,
+        topic: `finish`,
+        question: `Идентификация (ПИТ) бүтүп, жыйынтыктар серверге жөнөтүлгөндөн кийин АСУда добуш берүүнү аяктоонун туура тартиби кайсы?`,
+        options: [
+          `Модемди өчүк (OFF) абалда №4 порттон АСУга туташтырып жандыруу, 3 мүнөт күтүү, көчмө урнадагы бардык бюллетендерди өткөрүү, андан соң «Добуш берүүнү аяктоо» баскычын басуу`,
+          `«Добуш берүүнү аяктоо» баскычын басып, анан көчмө урнадагы бюллетендерди өткөрүү`,
+          `Модемди күйүп турган абалда №1 портко туташтырып дароо өчүрүү`,
+          `Көчмө урнадагы бюллетендерди АСУга салбай эле кол менен эсептөө`
+        ],
+        correct: 0,
+        explanation: `LAN кабелди туташтырууда модем өчүк (OFF) абалда болуп, №4 порттон туташтырылат; жандыргандан 3 мүнөттөн кийин «Добуш берүүнү аяктоо» басылат. Аяктоо алдында көчмө урнадагы бардык бюллетендерди АСУ аркылуу өткөрүү милдеттүү!`,
+        source: `Булак: 7-бөлүм, 14–15-беттер; 13-бөлүм, 29–30-беттер`
+      },
+      {
+        id: `q22`,
+        topic: `finish`,
+        visualType: `finish`,
+        visualCaption: `6-сүрөт: Жыйынтык жөнөтүү экранындагы баскычтын эки абалы (Көк vs Боз)`,
+        question: `Сүрөттөгү АСУнун экранында «Жыйынтыкты борборго жөнөтүү» баскычы КӨК түстө кала берсе, бул эмнени билдирет?`,
+        options: [
+          `Маалыматтар борбордук серверге жиберилген ЖОК — модемдин индикаторлорун текшерип, баскыч боз түскө өткөнчө кайра басуу зарыл`,
+          `Маалыматтар ийгиликтүү жиберилди — «Чыгуу» баскычын басып АСУну өчүрсө болот`,
+          `Сканердин кагазы түгөнгөнүн билдирет`,
+          `Көчмө урнадагы бюллетендер кошулуп бүткөнүн билдирет`
+        ],
+        correct: 0,
+        explanation: `Эгер экранда «Жыйынтыкты борборго жөнөтүү» баскычы көк түстө кала берсе, маалыматтар жиберилбегендигин билдирет. Маалыматтар ийгиликтүү жиберилгенде гана баскыч боз түскө айланат.`,
+        source: `Булак: 7-бөлүм «Аяктоо», 16-бет`
+      },
+      {
+        id: `q23`,
+        topic: `finish`,
+        question: `Протоколду жана жыйынтыктоочу отчетторду сканерлеп бүткөндөн кийин аларды серверге жөнөтүүдө КАЙСЫ баскычты басууга КАТУУ ТЫЮУ САЛЫНАТ?`,
+        options: [
+          `«Жыйынтыкты борборго жөнөтүү» баскычын басууга тыюу салынат — бир гана «Протоколду жөнөтүү» баскычын басуу керек`,
+          `«Протоколду жөнөтүү» баскычын басууга тыюу салынат`,
+          `«Протоколду кабыл алуу» баскычын басууга тыюу салынат`,
+          `«Эсепти сканерден өткөрүү» баскычын басууга тыюу салынат`
+        ],
+        correct: 0,
+        explanation: `14-бөлүмдүн 5-пунктунда эскертилгендей: сканерленген протоколдорду жана актыларды жөнөтүүдө эч кандай учурда «Жыйынтыкты борборго жөнөтүү» баскычын баспаңыз — бир гана «Протоколду жөнөтүү» баскычын басыңыз.`,
+        source: `Булак: 8-бөлүм, 17–18-беттер; 14-бөлүм, 5-пункт, 32-бет`
+      },
+      {
+        id: `q24`,
+        topic: `finish`,
+        question: `Эгер АСУнун жыйынтыктоочу отчету чек тасмасынын жарымында токтоп калса, ошондой эле урна менен кол эсептөөдө айырмачылык болбошу үчүн эмне кылуу зарыл?`,
+        options: [
+          `Жыйынтыктар серверге жөнөтүлгөнүнө ынанып, модемди туташтырбастан АСУну алмаштырып отчет басуу; УШК номерин так киргизүү жана бардык АСУдан маалымат жиберүү`,
+          `Модемди туташтырган бойдон жаңы АСУга салып, мурунку жыйынтыктарды өчүрүү`,
+          `УШКдагы бир гана АСУдан маалымат жиберип, калганын өчүрүп коюу`,
+          `Добуш берүү жыйынтыктарын тазалагандан кийин жарым-жартылай маалымат жиберүү`
+        ],
+        correct: 0,
+        explanation: `Чек тасмасынын жарымында токтосо, адегенде жыйынтык серверге жөнөтүлгөнүнө ынанып, андан кийин модемди туташтырбастан АСУну алмаштырып отчетту басуу керек. УШКдагы бардык АСУнун маалыматын жиберүү жана УШК номерин туура киргизүү айырмачылыкты болтурбайт.`,
+        source: `Булак: 12-бөлүм, 27-бет; 14-бөлүм, 4-пункт, 32-бет`
+      }
+    ];
+
+    const LETTERS = [`А`, `Б`, `В`, `Г`];
+
+    const state = {
+      answers: {}, // { [questionId]: selectedOptionIndex }
+      currentTopic: `all`, // 'all' or topic id
+      currentIndex: 0,
+      errorDrillMode: false,
+      correctedInDrill: {} // { [questionId]: true }
+    };
+
+    function getWrongQuestionIds() {
+      const ids = [];
+      for (let i = 0; i < QUESTIONS.length; i++) {
+        const q = QUESTIONS[i];
+        const ans = state.answers[q.id];
+        if (ans !== undefined && ans !== q.correct) {
+          ids.push(q.id);
+        }
+      }
+      return ids;
+    }
+
+    function getActiveQuestions() {
+      if (state.errorDrillMode) {
+        const wrongIds = getWrongQuestionIds();
+        return QUESTIONS.filter(function (q) {
+          return wrongIds.indexOf(q.id) !== -1;
+        });
+      }
+      if (state.currentTopic === `all`) {
+        return QUESTIONS;
+      }
+      return QUESTIONS.filter(function (q) {
+        return q.topic === state.currentTopic;
+      });
+    }
+
+    function getTopicTitle(topicId) {
+      for (let i = 0; i < TOPICS.length; i++) {
+        if (TOPICS[i].id === topicId) return TOPICS[i].title;
+      }
+      return ``;
+    }
+
+    function renderVisualSvg(visualType) {
+      if (visualType === `thermal`) {
+        return `
+          <svg viewBox="0 0 640 210" role="img" aria-label="Принтерге термалдык кагаз рулонун салуу схемасы: А варианты рулондун астынан, Б варианты рулондун үстүнөн">
+            <rect x="0" y="0" width="640" height="210" fill="var(--surface-container-low)" />
+            <!-- Option A -->
+            <rect x="16" y="16" width="296" height="178" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1.5" />
+            <text x="28" y="40" font-family="Noto Sans, sans-serif" font-size="14" font-weight="800" fill="var(--on-surface)">А варианты</text>
+            <rect x="28" y="54" width="272" height="114" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1" />
+            <!-- Roll A -->
+            <circle cx="145" cy="108" r="36" fill="var(--background)" stroke="var(--primary)" stroke-width="3" />
+            <circle cx="145" cy="108" r="10" fill="var(--primary)" />
+            <!-- Paper coming from UNDER -->
+            <path d="M 145 144 L 265 144 L 265 110" fill="none" stroke="var(--tertiary)" stroke-width="4" />
+            <polygon points="265,102 259,114 271,114" fill="var(--tertiary)" />
+            <text x="165" y="162" font-family="Noto Sans, sans-serif" font-size="12" font-weight="700" fill="var(--tertiary)">Рулондун астынан</text>
+
+            <!-- Option B -->
+            <rect x="328" y="16" width="296" height="178" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1.5" />
+            <text x="340" y="40" font-family="Noto Sans, sans-serif" font-size="14" font-weight="800" fill="var(--on-surface)">Б варианты</text>
+            <rect x="340" y="54" width="272" height="114" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1" />
+            <!-- Roll B -->
+            <circle cx="457" cy="116" r="36" fill="var(--background)" stroke="var(--on-surface-variant)" stroke-width="3" />
+            <circle cx="457" cy="116" r="10" fill="var(--on-surface-variant)" />
+            <!-- Paper coming from OVER -->
+            <path d="M 457 80 L 577 80 L 577 62" fill="none" stroke="var(--data-2)" stroke-width="4" />
+            <polygon points="577,54 571,66 583,66" fill="var(--data-2)" />
+            <text x="476" y="162" font-family="Noto Sans, sans-serif" font-size="12" font-weight="700" fill="var(--data-2)">Рулондун үстүнөн</text>
+          </svg>
+        `;
+      }
+
+      if (visualType === `ports`) {
+        return `
+          <svg viewBox="0 0 640 200" role="img" aria-label="АСУнун арткы туташтыруу панелинин схемасы">
+            <rect x="0" y="0" width="640" height="200" fill="var(--surface-container-low)" />
+            <rect x="24" y="20" width="592" height="160" fill="var(--background)" stroke="var(--outline)" stroke-width="2" />
+            <text x="40" y="44" font-family="Noto Sans, sans-serif" font-size="13" font-weight="800" fill="var(--on-surface)">АСУНУН ТУТАШТЫРУУ ПАНЕЛИ (АРТКЫ БӨЛҮГҮ)</text>
+
+            <!-- Smart card slot -->
+            <rect x="44" y="68" width="110" height="56" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5" />
+            <rect x="56" y="92" width="86" height="6" fill="var(--on-surface)" />
+            <text x="44" y="144" font-family="Noto Sans, sans-serif" font-size="11" font-weight="700" fill="var(--on-surface-variant)">Смарт-карта</text>
+
+            <!-- SD & USB slots -->
+            <rect x="180" y="68" width="120" height="56" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5" />
+            <rect x="194" y="82" width="38" height="12" fill="var(--primary)" />
+            <rect x="244" y="82" width="38" height="12" fill="var(--primary)" />
+            <text x="180" y="144" font-family="Noto Sans, sans-serif" font-size="11" font-weight="700" fill="var(--on-surface-variant)">SD &amp; USB уячалары</text>
+
+            <!-- LAN port -->
+            <rect x="326" y="68" width="110" height="56" fill="var(--surface-container-low)" stroke="var(--tertiary)" stroke-width="2" />
+            <rect x="364" y="80" width="34" height="30" fill="var(--primary-container)" stroke="var(--tertiary)" stroke-width="1.5" />
+            <text x="326" y="144" font-family="Noto Sans, sans-serif" font-size="11" font-weight="700" fill="var(--tertiary)">LAN (№4 порт)</text>
+
+            <!-- Red Power Port -->
+            <rect x="464" y="68" width="132" height="56" fill="var(--error-container)" stroke="var(--error)" stroke-width="2.5" />
+            <circle cx="530" cy="96" r="14" fill="var(--error)" />
+            <circle cx="530" cy="96" r="5" fill="var(--background)" />
+            <text x="464" y="144" font-family="Noto Sans, sans-serif" font-size="11" font-weight="800" fill="var(--error)">КЫЗЫЛ ПОРТ (Адаптер)</text>
+          </svg>
+        `;
+      }
+
+      if (visualType === `ecf`) {
+        return `
+          <svg viewBox="0 0 640 215" role="img" aria-label="ECF топтомун жаңылоо экраны: учурдагы жана сервердеги кампания аталышы, ошондой эле текшерүү кадамдары">
+            <rect x="0" y="0" width="640" height="215" fill="var(--surface-container-low)" />
+            <rect x="24" y="18" width="592" height="179" fill="var(--background)" stroke="var(--outline)" stroke-width="2" />
+            <!-- Top screen bar -->
+            <rect x="24" y="18" width="592" height="34" fill="var(--primary)" />
+            <text x="38" y="40" font-family="Noto Sans, sans-serif" font-size="13" font-weight="700" fill="var(--on-primary)">АСУ ЭКРАНЫ — ECF ЖҮКТӨӨ ЖАНА ТЕКШЕРҮҮ</text>
+
+            <!-- Left panel: Campaign title -->
+            <rect x="40" y="66" width="270" height="114" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1" />
+            <text x="52" y="88" font-family="Noto Sans, sans-serif" font-size="11" font-weight="700" fill="var(--on-surface-variant)">ЭКРАНДЫН СОЛ ЖАГЫ:</text>
+            <text x="52" y="110" font-family="Noto Sans, sans-serif" font-size="13" font-weight="800" fill="var(--primary)">«Шайлоо кампаниясы — 2026»</text>
+            <rect x="52" y="128" width="246" height="38" fill="var(--positive-container)" stroke="var(--positive)" stroke-width="1.5" />
+            <text x="64" y="151" font-family="Noto Sans, sans-serif" font-size="12" font-weight="800" fill="var(--positive)">ECF жүктөө аяктады ✓</text>
+
+            <!-- Right panel: Verification prompt -->
+            <rect x="330" y="66" width="270" height="114" fill="var(--primary-container)" stroke="var(--tertiary)" stroke-width="1.5" />
+            <text x="344" y="90" font-family="Noto Sans, sans-serif" font-size="12" font-weight="800" fill="var(--on-primary-container)">МИЛДЕТТҮҮ ТЕКШЕРҮҮ:</text>
+            <text x="344" y="112" font-family="Noto Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-primary-container)">Кампаниянын аталышын</text>
+            <text x="344" y="130" font-family="Noto Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-primary-container)">эмне менен салыштыруу</text>
+            <text x="344" y="148" font-family="Noto Sans, sans-serif" font-size="12" font-weight="600" fill="var(--on-primary-container)">зарыл?</text>
+            <text x="344" y="170" font-family="Noto Sans, sans-serif" font-size="13" font-weight="800" fill="var(--primary)">[ ? ]</text>
+          </svg>
+        `;
+      }
+
+      if (visualType === `cis`) {
+        return `
+          <svg viewBox="0 0 640 215" role="img" aria-label="CIS сенсорун тазалоону текшерүү экраны: сол жагында горизонталдык сызыктар жана тактар, оң жагында таза үлгү">
+            <rect x="0" y="0" width="640" height="215" fill="var(--surface-container-low)" />
+            <rect x="24" y="18" width="592" height="179" fill="var(--background)" stroke="var(--outline)" stroke-width="2" />
+            <rect x="24" y="18" width="592" height="32" fill="var(--primary)" />
+            <text x="38" y="39" font-family="Noto Sans, sans-serif" font-size="13" font-weight="700" fill="var(--on-primary)">CIS СЕНСОРУНУН СКАНЕРЛЕНГЕН СҮРӨТҮН ТЕКШЕРҮҮ</text>
+
+            <!-- Left dirty scan -->
+            <rect x="40" y="64" width="250" height="118" fill="var(--surface-container-low)" stroke="var(--error)" stroke-width="2" />
+            <text x="52" y="84" font-family="Noto Sans, sans-serif" font-size="12" font-weight="800" fill="var(--error)">СОЛ ЖАК (Сканерленген сүрөт)</text>
+            <line x1="52" y1="104" x2="276" y2="104" stroke="var(--on-surface)" stroke-width="2.5" />
+            <line x1="52" y1="122" x2="276" y2="122" stroke="var(--on-surface-variant)" stroke-width="2" stroke-dasharray="14 4" />
+            <line x1="52" y1="140" x2="276" y2="140" stroke="var(--on-surface)" stroke-width="3" />
+            <circle cx="120" cy="158" r="4" fill="var(--on-surface)" />
+            <circle cx="215" cy="112" r="3" fill="var(--on-surface)" />
+            <text x="52" y="172" font-family="Noto Sans, sans-serif" font-size="11" font-weight="700" fill="var(--error)">Горизонталдык сызыктар бар!</text>
+
+            <!-- Right clean reference & button -->
+            <rect x="314" y="64" width="286" height="72" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1.5" />
+            <text x="328" y="86" font-family="Noto Sans, sans-serif" font-size="12" font-weight="700" fill="var(--on-surface)">ЭТАЛОН (Ак кагаз таза болушу шарт):</text>
+            <text x="328" y="110" font-family="Noto Sans, sans-serif" font-size="12" fill="var(--on-surface-variant)">Тактар жана сызыктар жок</text>
+
+            <rect x="440" y="148" width="160" height="34" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5" />
+            <text x="486" y="170" font-family="Noto Sans, sans-serif" font-size="13" font-weight="800" fill="var(--on-surface)">АЯКТОО</text>
+          </svg>
+        `;
+      }
+
+      if (visualType === `ballots`) {
+        return `
+          <svg viewBox="0 0 640 230" role="img" aria-label="Төрт бюллетендин үлгүсү: 1-үлгү чарчынын ичинде галочка жана тышында кошумча белги; 2-үлгү эки чарчынын ортосунда; 3-үлгү башка чарчыда чекит; 4-үлгү эки чарчыда тең белги">
+            <rect x="0" y="0" width="640" height="230" fill="var(--surface-container-low)" />
+
+            <!-- Ballot 1 -->
+            <rect x="14" y="16" width="144" height="198" fill="var(--background)" stroke="var(--outline)" stroke-width="1.5" />
+            <text x="24" y="38" font-family="Noto Sans, sans-serif" font-size="13" font-weight="800" fill="var(--primary)">№ 1 үлгү</text>
+            <line x1="24" y1="68" x2="96" y2="68" stroke="var(--on-surface-variant)" stroke-width="2" />
+            <rect x="112" y="54" width="26" height="26" fill="none" stroke="var(--on-surface)" stroke-width="2" />
+            <path d="M 117 67 L 123 74 L 134 59" fill="none" stroke="var(--on-surface)" stroke-width="3" />
+            <line x1="24" y1="114" x2="96" y2="114" stroke="var(--on-surface-variant)" stroke-width="2" />
+            <rect x="112" y="100" width="26" height="26" fill="none" stroke="var(--on-surface)" stroke-width="2" />
+            <circle cx="94" cy="113" r="4" fill="var(--on-surface)" />
+            <line x1="24" y1="160" x2="96" y2="160" stroke="var(--on-surface-variant)" stroke-width="2" />
+            <rect x="112" y="146" width="26" height="26" fill="none" stroke="var(--on-surface)" stroke-width="2" />
+            <text x="24" y="198" font-family="Noto Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Тышында белги бар</text>
+
+            <!-- Ballot 2 -->
+            <rect x="170" y="16" width="144" height="198" fill="var(--background)" stroke="var(--outline)" stroke-width="1.5" />
+            <text x="180" y="38" font-family="Noto Sans, sans-serif" font-size="13" font-weight="800" fill="var(--primary)">№ 2 үлгү</text>
+            <line x1="180" y1="68" x2="252" y2="68" stroke="var(--on-surface-variant)" stroke-width="2" />
+            <rect x="268" y="54" width="26" height="26" fill="none" stroke="var(--on-surface)" stroke-width="2" />
+            <line x1="180" y1="114" x2="252" y2="114" stroke="var(--on-surface-variant)" stroke-width="2" />
+            <rect x="268" y="100" width="26" height="26" fill="none" stroke="var(--on-surface)" stroke-width="2" />
+            <!-- Mark between boxes -->
+            <path d="M 271 89 L 278 96 L 292 80" fill="none" stroke="var(--on-surface)" stroke-width="3" />
+            <line x1="180" y1="160" x2="252" y2="160" stroke="var(--on-surface-variant)" stroke-width="2" />
+            <rect x="268" y="146" width="26" height="26" fill="none" stroke="var(--on-surface)" stroke-width="2" />
+            <text x="180" y="198" font-family="Noto Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Чарчылар ортосунда</text>
+
+            <!-- Ballot 3 -->
+            <rect x="326" y="16" width="144" height="198" fill="var(--background)" stroke="var(--outline)" stroke-width="1.5" />
+            <text x="336" y="38" font-family="Noto Sans, sans-serif" font-size="13" font-weight="800" fill="var(--primary)">№ 3 үлгү</text>
+            <line x1="336" y1="68" x2="408" y2="68" stroke="var(--on-surface-variant)" stroke-width="2" />
+            <rect x="424" y="54" width="26" height="26" fill="none" stroke="var(--on-surface)" stroke-width="2" />
+            <path d="M 429 67 L 435 74 L 446 59" fill="none" stroke="var(--on-surface)" stroke-width="3" />
+            <line x1="336" y1="114" x2="408" y2="114" stroke="var(--on-surface-variant)" stroke-width="2" />
+            <rect x="424" y="100" width="26" height="26" fill="none" stroke="var(--on-surface)" stroke-width="2" />
+            <!-- Dot inside second box -->
+            <circle cx="437" cy="113" r="4" fill="var(--on-surface)" />
+            <line x1="336" y1="160" x2="408" y2="160" stroke="var(--on-surface-variant)" stroke-width="2" />
+            <rect x="424" y="146" width="26" height="26" fill="none" stroke="var(--on-surface)" stroke-width="2" />
+            <text x="336" y="198" font-family="Noto Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">2-чарчыда чекит</text>
+
+            <!-- Ballot 4 -->
+            <rect x="482" y="16" width="144" height="198" fill="var(--background)" stroke="var(--outline)" stroke-width="1.5" />
+            <text x="492" y="38" font-family="Noto Sans, sans-serif" font-size="13" font-weight="800" fill="var(--primary)">№ 4 үлгү</text>
+            <line x1="492" y1="68" x2="564" y2="68" stroke="var(--on-surface-variant)" stroke-width="2" />
+            <rect x="580" y="54" width="26" height="26" fill="none" stroke="var(--on-surface)" stroke-width="2" />
+            <path d="M 585 67 L 591 74 L 602 59" fill="none" stroke="var(--on-surface)" stroke-width="3" />
+            <line x1="492" y1="114" x2="564" y2="114" stroke="var(--on-surface-variant)" stroke-width="2" />
+            <rect x="580" y="100" width="26" height="26" fill="none" stroke="var(--on-surface)" stroke-width="2" />
+            <text x="492" y="164" font-family="Noto Sans, sans-serif" font-size="11" font-weight="700" fill="var(--on-surface)">Бард. каршы</text>
+            <rect x="580" y="146" width="26" height="26" fill="none" stroke="var(--on-surface)" stroke-width="2" />
+            <path d="M 585 159 L 591 166 L 602 151" fill="none" stroke="var(--on-surface)" stroke-width="3" />
+            <text x="492" y="198" font-family="Noto Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Ашыкча белгилер</text>
+          </svg>
+        `;
+      }
+
+      if (visualType === `finish`) {
+        return `
+          <svg viewBox="0 0 640 195" role="img" aria-label="АСУ экранындагы Жыйынтыкты борборго жөнөтүү баскычынын көк жана боз абалдары">
+            <rect x="0" y="0" width="640" height="195" fill="var(--surface-container-low)" />
+            <!-- Left screen: Blue button -->
+            <rect x="18" y="18" width="290" height="159" fill="var(--background)" stroke="var(--outline)" stroke-width="2" />
+            <text x="32" y="42" font-family="Noto Sans, sans-serif" font-size="12" font-weight="800" fill="var(--on-surface)">А абалы: Баскыч КӨК түстө</text>
+            <rect x="32" y="56" width="262" height="58" fill="var(--surface-container-low)" />
+            <text x="44" y="88" font-family="Noto Sans, sans-serif" font-size="12" fill="var(--on-surface-variant)">Эсеп басылды, модем туташкан</text>
+            <rect x="32" y="124" width="262" height="38" fill="var(--tertiary)" />
+            <text x="64" y="148" font-family="Noto Sans, sans-serif" font-size="13" font-weight="700" fill="var(--on-primary)">Жыйынтыкты борборго жөнөтүү</text>
+
+            <!-- Right screen: Grey button -->
+            <rect x="332" y="18" width="290" height="159" fill="var(--background)" stroke="var(--outline)" stroke-width="2" />
+            <text x="346" y="42" font-family="Noto Sans, sans-serif" font-size="12" font-weight="800" fill="var(--on-surface)">Б абалы: Баскыч БОЗ түстө</text>
+            <rect x="346" y="56" width="262" height="58" fill="var(--surface-container-low)" />
+            <text x="358" y="88" font-family="Noto Sans, sans-serif" font-size="12" fill="var(--on-surface-variant)">Серверден жооп келди</text>
+            <rect x="346" y="124" width="262" height="38" fill="var(--outline-variant)" />
+            <text x="378" y="148" font-family="Noto Sans, sans-serif" font-size="13" font-weight="700" fill="var(--on-surface)">Жыйынтыкты борборго жөнөтүү</text>
+          </svg>
+        `;
+      }
+
+      return ``;
+    }
+
+    function renderTopicFilters() {
+      const container = document.getElementById(`topic-filters`);
+      if (!container) return;
+
+      let html = ``;
+      const allActive = !state.errorDrillMode && state.currentTopic === `all` ? ` is-active` : ``;
+      html += `<button type="button" class="filter-chip${allActive}" onclick="selectTopic('all')">Бардыгы (${QUESTIONS.length})</button>`;
+
+      for (let i = 0; i < TOPICS.length; i++) {
+        const t = TOPICS[i];
+        const count = QUESTIONS.filter(function (q) { return q.topic === t.id; }).length;
+        const active = !state.errorDrillMode && state.currentTopic === t.id ? ` is-active` : ``;
+        html += `<button type="button" class="filter-chip${active}" onclick="selectTopic('${t.id}')">${t.short} (${count})</button>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function renderQuestionNav(activeList) {
+      const nav = document.getElementById(`question-nav`);
+      if (!nav) return;
+
+      if (activeList.length === 0) {
+        nav.innerHTML = ``;
+        return;
+      }
+
+      let html = ``;
+      for (let i = 0; i < activeList.length; i++) {
+        const q = activeList[i];
+        const ans = state.answers[q.id];
+        let cls = `q-num-btn`;
+        if (ans !== undefined) {
+          cls += ans === q.correct ? ` is-correct` : ` is-wrong`;
+        }
+        if (i === state.currentIndex) {
+          cls += ` is-current`;
+        }
+        html += `<button type="button" class="${cls}" onclick="goToIndex(${i})" aria-label="Суроо ${i + 1}">${i + 1}</button>`;
+      }
+      nav.innerHTML = html;
+    }
+
+    function renderQuestionCard() {
+      const container = document.getElementById(`question-container`);
+      if (!container) return;
+
+      const activeList = getActiveQuestions();
+      renderQuestionNav(activeList);
+
+      if (activeList.length === 0) {
+        container.innerHTML = `
+          <div class="inset--positive">
+            <p class="feedback-heading feedback-heading--ok">Активдүү каталар калган жок!</p>
+            <p class="feedback-body">Сиз бардык каталарды оңдоп чыктыңыз. Кааласаңыз толук тестке кайтып, бардык 24 суроону кайра карап чыксаңыз болот.</p>
+          </div>
+          <div class="action-row">
+            <button type="button" class="button" onclick="exitErrorDrill()">Бардык суроолорго кайтуу</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.currentIndex >= activeList.length) {
+        state.currentIndex = 0;
+      }
+
+      const q = activeList[state.currentIndex];
+      const userAns = state.answers[q.id];
+      const isAnswered = userAns !== undefined;
+      const isCorrect = isAnswered && userAns === q.correct;
+
+      let visualHtml = ``;
+      if (q.visualType) {
+        visualHtml = `
+          <figure class="visual-figure" style="margin: 0;">
+            ${renderVisualSvg(q.visualType)}
+            <figcaption class="visual-caption">${q.visualCaption}</figcaption>
+          </figure>
+        `;
+      }
+
+      let optionsHtml = `<div class="options-list">`;
+      for (let idx = 0; idx < q.options.length; idx++) {
+        let btnCls = `option-btn`;
+        let statusText = ``;
+        if (isAnswered) {
+          if (idx === q.correct) {
+            btnCls += ` is-correct-choice`;
+            statusText = `<span class="option-status option-status--ok">✓ Туура жооп</span>`;
+          } else if (idx === userAns && userAns !== q.correct) {
+            btnCls += ` is-wrong-choice`;
+            statusText = `<span class="option-status option-status--err">✕ Сиздин жообуңуз (ката)</span>`;
+          }
+        }
+        const disabledAttr = isAnswered ? ` disabled` : ``;
+        optionsHtml += `
+          <button type="button" class="${btnCls}" onclick="submitAnswer('${q.id}', ${idx})"${disabledAttr}>
+            <span class="option-letter">${LETTERS[idx]}</span>
+            <span>${q.options[idx]}${statusText}</span>
+          </button>
+        `;
+      }
+      optionsHtml += `</div>`;
+
+      let feedbackHtml = ``;
+      if (isAnswered) {
+        const fbClass = isCorrect ? `inset--positive` : `inset--error`;
+        const fbHeadClass = isCorrect ? `feedback-heading--ok` : `feedback-heading--err`;
+        const fbTitle = isCorrect ? `Туура жооп!` : `Туура эмес жооп`;
+        const drillNote = state.errorDrillMode && !isCorrect
+          ? ` Бул суроону туура жоопко оңдоо үчүн төмөндөгү «Кайра аракет кылуу» баскычын басыңыз.`
+          : ``;
+        feedbackHtml = `
+          <div class="${fbClass} feedback-box">
+            <p class="feedback-heading ${fbHeadClass}">${fbTitle}</p>
+            <p class="feedback-body">${q.explanation}${drillNote}</p>
+            <p class="feedback-source">${q.source}</p>
+          </div>
+        `;
+      }
+
+      const modeBadge = state.errorDrillMode
+        ? `<span class="visual-tag">Каталар менен иштөө</span>`
+        : (q.visualType ? `<span class="visual-tag">Сүрөттүү суроо</span>` : ``);
+
+      const prevDisabled = state.currentIndex === 0 ? ` disabled` : ``;
+      const hasNext = state.currentIndex < activeList.length - 1;
+      const retryBtn = state.errorDrillMode && isAnswered && !isCorrect
+        ? `<button type="button" class="button button--secondary" onclick="retrySingleQuestion('${q.id}')">Кайра аракет кылуу</button>`
+        : ``;
+
+      const nextButtonHtml = hasNext
+        ? `<button type="button" class="button" onclick="nextQuestion()">Кийинки суроо →</button>`
+        : `<button type="button" class="button" onclick="scrollToSummary()">Жыйынтыкты кароо</button>`;
+
+      container.innerHTML = `
+        <div class="question-meta">
+          <div class="question-meta-left">
+            <span class="step-badge">${state.currentIndex + 1}</span>
+            <span class="topic-tag">${getTopicTitle(q.topic)}</span>
+            ${modeBadge}
+          </div>
+          <span class="hint-text">Суроо ${state.currentIndex + 1} / ${activeList.length}</span>
+        </div>
+        <h2 class="question-text">${q.question}</h2>
+        ${visualHtml}
+        ${optionsHtml}
+        ${feedbackHtml}
+        <div class="action-row">
+          <button type="button" class="button button--secondary" onclick="prevQuestion()"${prevDisabled}>← Мурунку</button>
+          ${retryBtn}
+          ${nextButtonHtml}
+        </div>
+      `;
+    }
+
+    function renderScoreboard() {
+      let answeredCount = 0;
+      let correctCount = 0;
+      let wrongCount = 0;
+
+      for (let i = 0; i < QUESTIONS.length; i++) {
+        const q = QUESTIONS[i];
+        const ans = state.answers[q.id];
+        if (ans !== undefined) {
+          answeredCount++;
+          if (ans === q.correct) {
+            correctCount++;
+          } else {
+            wrongCount++;
+          }
+        }
+      }
+
+      const pctTotal = Math.round((correctCount / QUESTIONS.length) * 100);
+      const okWidth = (correctCount / QUESTIONS.length) * 100;
+      const errWidth = (wrongCount / QUESTIONS.length) * 100;
+
+      const scoreHeadline = document.getElementById(`score-headline`);
+      if (scoreHeadline) scoreHeadline.textContent = `${correctCount} / ${QUESTIONS.length} (${pctTotal}%)`;
+
+      const statAnswered = document.getElementById(`stat-answered`);
+      if (statAnswered) statAnswered.textContent = `${answeredCount} / ${QUESTIONS.length}`;
+
+      const statCorrect = document.getElementById(`stat-correct`);
+      if (statCorrect) statCorrect.textContent = String(correctCount);
+
+      const statWrong = document.getElementById(`stat-wrong`);
+      if (statWrong) statWrong.textContent = String(wrongCount);
+
+      const barOk = document.getElementById(`bar-ok`);
+      if (barOk) barOk.style.width = `${okWidth}%`;
+
+      const barErr = document.getElementById(`bar-err`);
+      if (barErr) barErr.style.width = `${errWidth}%`;
+
+      const verdictEl = document.getElementById(`score-verdict`);
+      if (verdictEl) {
+        verdictEl.className = `verdict-badge`;
+        if (answeredCount === 0) {
+          verdictEl.classList.add(`verdict--neutral`);
+          verdictEl.textContent = `Сынак баштала элек`;
+        } else if (answeredCount < QUESTIONS.length) {
+          verdictEl.classList.add(`verdict--neutral`);
+          verdictEl.textContent = `Сынак жүрүп жатат (${answeredCount}/${QUESTIONS.length})`;
+        } else if (pctTotal >= 85) {
+          verdictEl.classList.add(`verdict--pass`);
+          verdictEl.textContent = `Сертификатка даяр (≥85%)`;
+        } else if (pctTotal >= 65) {
+          verdictEl.classList.add(`verdict--warn`);
+          verdictEl.textContent = `Кошумча даярдык керек (65–84%)`;
+        } else {
+          verdictEl.classList.add(`verdict--fail`);
+          verdictEl.textContent = `Колдонмону кайталап окуу зарыл`;
+        }
+      }
+
+      // Topic breakdown table
+      const tbody = document.getElementById(`topic-breakdown-body`);
+      if (tbody) {
+        let rowsHtml = ``;
+        for (let i = 0; i < TOPICS.length; i++) {
+          const t = TOPICS[i];
+          const tQuestions = QUESTIONS.filter(function (q) { return q.topic === t.id; });
+          let tCorrect = 0;
+          for (let j = 0; j < tQuestions.length; j++) {
+            const q = tQuestions[j];
+            if (state.answers[q.id] === q.correct) {
+              tCorrect++;
+            }
+          }
+          const tPct = Math.round((tCorrect / tQuestions.length) * 100);
+          rowsHtml += `
+            <tr>
+              <td><button type="button" class="topic-link-btn" onclick="selectTopic('${t.id}')">${t.short}</button></td>
+              <td class="num">${tCorrect} / ${tQuestions.length}</td>
+              <td class="num">${tPct}%</td>
+            </tr>
+          `;
+        }
+        tbody.innerHTML = rowsHtml;
+      }
+
+      // Error drill button
+      const drillBtn = document.getElementById(`btn-error-drill`);
+      if (drillBtn) {
+        drillBtn.textContent = state.errorDrillMode
+          ? `Толук тестке кайтуу (Ката: ${wrongCount})`
+          : `Каталар менен иштөө (${wrongCount})`;
+        drillBtn.disabled = wrongCount === 0 && !state.errorDrillMode;
+        if (state.errorDrillMode) {
+          drillBtn.classList.add(`is-active`);
+        } else {
+          drillBtn.classList.remove(`is-active`);
+        }
+      }
+    }
+
+    function renderErrorLog() {
+      const container = document.getElementById(`error-log-container`);
+      if (!container) return;
+
+      const wrongIds = getWrongQuestionIds();
+      if (wrongIds.length === 0) {
+        container.innerHTML = `
+          <div class="inset">
+            <p class="feedback-body">Азырынча ката жооптор жок. Тест суроолоруна жооп бергенде, ката кеткен суроолор, туура жооптун түшүндүрмөсү жана кайталоо баскычы ушул жерде көрсөтүлөт.</p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = `<div class="error-log-grid">`;
+      for (let i = 0; i < QUESTIONS.length; i++) {
+        const q = QUESTIONS[i];
+        const ans = state.answers[q.id];
+        if (ans !== undefined && ans !== q.correct) {
+          html += `
+            <div class="error-item">
+              <span class="topic-tag" style="align-self: flex-start;">${getTopicTitle(q.topic)}</span>
+              <p class="error-item-q">${q.question}</p>
+              <p class="error-item-line error-item-line--bad">Сиздин жообуңуз: ${LETTERS[ans]}) ${q.options[ans]}</p>
+              <p class="error-item-line error-item-line--good">Туура жооп: ${LETTERS[q.correct]}) ${q.options[q.correct]}</p>
+              <p class="hint-text">${q.explanation}</p>
+              <div>
+                <button type="button" class="button button--secondary" onclick="retryFromLog('${q.id}')">Бул суроону кайра тапшыруу</button>
+              </div>
+            </div>
+          `;
+        }
+      }
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function renderAll() {
+      renderTopicFilters();
+      renderScoreboard();
+      renderQuestionCard();
+      renderErrorLog();
+    }
+
+    // Hoisted interactive handlers
+    async function submitAnswer(questionId, optionIndex) {
+      state.answers[questionId] = optionIndex;
+      renderAll();
+      await persistState();
+    }
+
+    async function selectTopic(topicId) {
+      state.errorDrillMode = false;
+      state.currentTopic = topicId;
+      state.currentIndex = 0;
+      renderAll();
+      await persistState();
+    }
+
+    async function goToIndex(idx) {
+      state.currentIndex = idx;
+      renderQuestionCard();
+      await persistState();
+    }
+
+    async function nextQuestion() {
+      const list = getActiveQuestions();
+      if (state.currentIndex < list.length - 1) {
+        state.currentIndex++;
+        renderQuestionCard();
+        await persistState();
+      }
+    }
+
+    async function prevQuestion() {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestionCard();
+        await persistState();
+      }
+    }
+
+    function scrollToSummary() {
+      const el = document.getElementById(`scoreboard-panel`);
+      if (el) el.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    async function toggleErrorDrill() {
+      const wrongIds = getWrongQuestionIds();
+      if (!state.errorDrillMode && wrongIds.length === 0) return;
+      state.errorDrillMode = !state.errorDrillMode;
+      state.currentIndex = 0;
+      renderAll();
+      await persistState();
+    }
+
+    async function exitErrorDrill() {
+      state.errorDrillMode = false;
+      state.currentTopic = `all`;
+      state.currentIndex = 0;
+      renderAll();
+      await persistState();
+    }
+
+    async function retrySingleQuestion(questionId) {
+      delete state.answers[questionId];
+      renderAll();
+      await persistState();
+    }
+
+    async function retryFromLog(questionId) {
+      delete state.answers[questionId];
+      state.errorDrillMode = false;
+      state.currentTopic = `all`;
+      for (let i = 0; i < QUESTIONS.length; i++) {
+        if (QUESTIONS[i].id === questionId) {
+          state.currentIndex = i;
+          break;
+        }
+      }
+      renderAll();
+      const box = document.getElementById(`question-container`);
+      if (box) box.scrollIntoView({ behavior: `smooth`, block: `start` });
+      await persistState();
+    }
+
+    async function resetQuiz(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Ырастоо: кайра баштоону басыңыз`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Тестти кайра баштоо`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Тестти кайра баштоо`;
+      state.answers = {};
+      state.currentTopic = `all`;
+      state.currentIndex = 0;
+      state.errorDrillMode = false;
+      state.correctedInDrill = {};
+      renderAll();
+      const status = document.getElementById(`side-status`);
+      if (status) status.textContent = `Бардык жооптор тазаланды.`;
+      await persistState();
+    }
+
+    function exportReport() {
+      let correctCount = 0;
+      let answeredCount = 0;
+      const lines = [];
+      lines.push(`АСУ ОПЕРАТОРУНУН ТЕСТ ЖЫЙЫНТЫГЫ`);
+      lines.push(`==================================================`);
+
+      for (let i = 0; i < QUESTIONS.length; i++) {
+        const q = QUESTIONS[i];
+        const ans = state.answers[q.id];
+        if (ans !== undefined) {
+          answeredCount++;
+          if (ans === q.correct) correctCount++;
+        }
+      }
+
+      const pct = Math.round((correctCount / QUESTIONS.length) * 100);
+      lines.push(`Жооп берилди: ${answeredCount} / ${QUESTIONS.length}`);
+      lines.push(`Туура жооптор: ${correctCount} / ${QUESTIONS.length} (${pct}%)`);
+      lines.push(``);
+      lines.push(`ТЕМАЛАР БОЮНЧА:`);
+
+      for (let i = 0; i < TOPICS.length; i++) {
+        const t = TOPICS[i];
+        const tq = QUESTIONS.filter(function (q) { return q.topic === t.id; });
+        let tc = 0;
+        for (let j = 0; j < tq.length; j++) {
+          if (state.answers[tq[j].id] === tq[j].correct) tc++;
+        }
+        lines.push(`- ${t.title}: ${tc} / ${tq.length}`);
+      }
+
+      lines.push(``);
+      lines.push(`КАТА ЖООПТОР ЖАНА ТҮШҮНДҮРМӨЛӨР:`);
+      let errFound = false;
+      for (let i = 0; i < QUESTIONS.length; i++) {
+        const q = QUESTIONS[i];
+        const ans = state.answers[q.id];
+        if (ans !== undefined && ans !== q.correct) {
+          errFound = true;
+          lines.push(`* ${q.question}`);
+          lines.push(`  Сиздин жооп: ${q.options[ans]}`);
+          lines.push(`  Туура жооп: ${q.options[q.correct]}`);
+          lines.push(`  Эреже: ${q.explanation}`);
+          lines.push(``);
+        }
+      }
+      if (!errFound) {
+        lines.push(`Ката жооптор катталган жок.`);
+      }
+
+      const content = lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `asu-operator-test-report.txt`
+        });
+      } else {
+        const blob = new Blob([content], { type: `text/plain;charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = `asu-operator-test-report.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      const status = document.getElementById(`side-status`);
+      if (status) status.textContent = `Жыйынтык файлы жүктөлдү.`;
+    }
+
+    function restoreFromState(saved) {
+      if (saved.answers && typeof saved.answers === `object`) {
+        state.answers = saved.answers;
+      }
+      if (typeof saved.currentTopic === `string`) {
+        state.currentTopic = saved.currentTopic;
+      }
+      if (typeof saved.currentIndex === `number`) {
+        state.currentIndex = saved.currentIndex;
+      }
+      if (typeof saved.errorDrillMode === `boolean`) {
+        state.errorDrillMode = saved.errorDrillMode;
+      }
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({
+            answers: state.answers,
+            currentTopic: state.currentTopic,
+            currentIndex: state.currentIndex,
+            errorDrillMode: state.errorDrillMode
+          });
+        } catch (e) {
+          // Safe no-op in standalone mode
+        }
+      }
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) {
+            restoreFromState(saved);
+          }
+        } catch (e) {
+          // Safe no-op in standalone mode
+        }
+      }
+
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
