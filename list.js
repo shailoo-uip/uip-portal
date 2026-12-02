@@ -19,6 +19,12 @@ window.ITEMS = [
     desc: 'Этика, аутентификация, биометрия, принтер, ECF каталары • 18 суроо',
     href: 'uip-operator-quiz.html'
   },
+    {
+    section: 'tests',
+    title: 'АСУ операторунун билимин текшерүү тести',
+    desc: 'Даярдоо, кураштыруу, смарт-карта, ECF, CIS жана аяктоо • 24 суроо',
+    href: 'asu-operator-test.html'
+  },
   {
     section: 'games',
     title: 'ПИТ тренажёру: бөлүктөрдү туташтыруу',
