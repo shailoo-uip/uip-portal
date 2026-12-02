@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="handbook">
+  <title>УИП операторунун интерактивдүү тести</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans:wght@400;600;700;800&family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #ffffff;
+      --surface-container-low: #f3f2f1;
+      --surface-container: #e8e7e5;
+      --surface-container-high: #dbdad9;
+      --on-surface: #0b0c0c;
+      --on-surface-variant: #505a5f;
+      --outline: #0b0c0c;
+      --outline-variant: #b1b4b6;
+      --primary: #162e51;
+      --primary-hover: #0f213b;
+      --primary-ledge: #091526;
+      --secondary-ledge: #858686;
+      --on-primary: #ffffff;
+      --primary-container: #d2e2f1;
+      --on-primary-container: #0c2d4a;
+      --secondary: #4c2c92;
+      --tertiary: #1a569e;
+      --error: #d4351c;
+      --on-error: #ffffff;
+      --positive: #00703c;
+      --positive-container: #e6f4ec;
+      --on-positive-container: #004d29;
+      --warning: #b54708;
+      --warning-container: #fef4e6;
+      --on-warning-container: #7a2e0e;
+      --data-1: #1a569e;
+      --focus: #162e51;
+      --focus-yellow: #ffdd00;
+      --focus-ring: 3px solid var(--focus-yellow);
+      --focus-bar: inset 0 0 0 2px var(--on-surface);
+      --focus-underline: 0 -2px var(--focus-yellow), 0 4px var(--on-surface);
+      --font-headline: 'Noto Sans', 'Public Sans', sans-serif;
+      --font-body: 'Noto Sans', 'Public Sans', sans-serif;
+      --font-label: 'Noto Sans', 'Public Sans', sans-serif;
+      --font-mono: 'IBM Plex Mono', 'Noto Sans', monospace;
+      --rounded: 0;
+      --rounded-full: 0;
+      --top-index-rule: 6px solid var(--primary);
+      --inset-rule: 5px solid var(--tertiary);
+      --inset-rule-error: 5px solid var(--error);
+      --inset-rule-positive: 5px solid var(--positive);
+      --button-ground: 0 2px 0 var(--primary-ledge);
+      --button-ground-secondary: 0 2px 0 var(--secondary-ledge);
+      --display-size: clamp(1.75rem, 1.35rem + 1.3vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.08rem + 0.55vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(1rem, 0.96rem + 0.15vw, 1.0625rem);
+      --label-size: 0.75rem;
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    h1, h2, h3 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    h1 { font-size: var(--display-size); font-weight: 800; line-height: 1.15; margin-top: var(--space-md); }
+    h2 { font-size: var(--headline-size); font-weight: 800; line-height: 1.2; padding-bottom: var(--space-sm); border-bottom: 2px solid var(--on-surface); }
+    h3 { font-size: var(--subhead-size); font-weight: 700; line-height: 1.3; }
+    p { margin: 0; max-width: 68ch; }
+    .lede { margin-top: var(--space-sm); font-size: var(--subhead-size); line-height: 1.5; max-width: 68ch; }
+    .hint-text { color: var(--on-surface-variant); font-size: 0.875rem; line-height: 1.45; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .index-header {
+      border-top: var(--top-index-rule);
+      border-bottom: 1px solid var(--on-surface);
+      padding: var(--space-sm) 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+    }
+    .index-header__code { font-family: var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 800;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .jump-link {
+      color: var(--tertiary);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-xs) 0;
+    }
+    .jump-link:hover { text-decoration-thickness: 3px; }
+    .jump-link:visited { color: var(--secondary); }
+    .jump-link:focus-visible, a:focus-visible {
+      outline: none;
+      background: var(--focus-yellow);
+      color: var(--on-surface);
+      text-decoration: none;
+      box-shadow: var(--focus-underline);
+    }
+
+    .button {
+      font: 700 0.9375rem/1.2 var(--font-label);
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 0;
+      border-radius: var(--rounded);
+      padding: 0.65rem var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      box-shadow: var(--button-ground);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+      text-align: left;
+    }
+    .button:hover:not(:disabled) { background: var(--primary-hover); }
+    .button--secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--button-ground-secondary);
+      border: 1px solid var(--outline-variant);
+    }
+    .button--secondary:hover:not(:disabled) { background: var(--surface-container-high); }
+    .button--active-filter { background: var(--on-surface); color: var(--background); box-shadow: var(--button-ground); }
+    .button--active-filter:hover:not(:disabled) { background: var(--primary); }
+    .button:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+    .button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+      box-shadow: var(--focus-bar);
+    }
+
+    .status-tag {
+      display: inline-block;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      padding: 0.25rem 0.55rem;
+      border-radius: var(--rounded-full);
+      letter-spacing: 0.02em;
+    }
+    .status-tag--positive { background: var(--positive-container); color: var(--on-positive-container); }
+    .status-tag--warning { background: var(--warning-container); color: var(--on-warning-container); }
+    .status-tag--neutral { background: var(--surface-container); color: var(--on-surface); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: var(--space-md); }
+    .kpi-panel {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-panel__label { font-size: var(--label-size); font-weight: 700; color: var(--on-surface-variant); }
+    .kpi-panel__value { font-size: var(--headline-size); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .kpi-panel__note { font-size: 0.875rem; }
+
+    .progress-track { width: 100%; height: 10px; background: var(--surface-container-high); margin-top: var(--space-xs); }
+    .progress-fill { height: 100%; width: 0%; background: var(--data-1); transition: width var(--dur-short) var(--ease-out); }
+
+    .toolbar-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: var(--space-lg);
+      align-items: start;
+      padding: var(--space-md) 0;
+      border-top: 1px solid var(--outline-variant);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .field-row { display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: end; }
+    .field-group { display: flex; flex-direction: column; gap: var(--space-xs); flex: 1 1 200px; }
+    .field-group--error { border-left: var(--inset-rule-error); padding-left: var(--space-sm); }
+    .field-label { font-weight: 700; font-size: 0.9375rem; }
+    .text-input {
+      background: var(--background);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: 0.55rem 0.75rem;
+      min-height: 44px;
+      width: 100%;
+    }
+    .field-error-msg { color: var(--error); font-weight: 700; font-size: 0.875rem; display: none; }
+    .field-group--error .field-error-msg { display: block; }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; }
+    .inline-feedback { font-size: 0.875rem; font-weight: 700; color: var(--positive); min-height: 1.25rem; }
+    .inline-feedback--error { color: var(--error); }
+
+    .filter-bar { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; }
+
+    .data-table-wrap { width: 100%; overflow-x: auto; }
+    table.ruled-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9375rem; }
+    table.ruled-table thead th {
+      font-weight: 700;
+      padding: var(--space-sm) var(--space-sm) var(--space-sm) 0;
+      border-bottom: 2px solid var(--on-surface);
+      vertical-align: bottom;
+    }
+    table.ruled-table tbody td {
+      padding: var(--space-sm) var(--space-sm) var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    table.ruled-table th.num, table.ruled-table td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .mini-bar-wrap { width: 110px; height: 8px; background: var(--surface-container); display: inline-block; vertical-align: middle; }
+    .mini-bar-fill { height: 100%; background: var(--data-1); }
+
+    .questions-list { display: flex; flex-direction: column; gap: var(--space-xl); }
+    .question-block {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      max-width: 74ch;
+    }
+    .question-block[hidden] { display: none; }
+    .question-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+    .question-title { font-size: var(--subhead-size); font-weight: 700; line-height: 1.4; }
+
+    .options-fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
+    .options-legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: 0.75rem var(--space-md);
+      min-height: 44px;
+      border: 2px solid var(--outline-variant);
+      background: var(--background);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .option-label:hover { background: var(--surface-container-low); border-color: var(--outline); }
+    .option-label:focus-within { outline: var(--focus-ring); outline-offset: 0; box-shadow: var(--focus-bar); }
+    .option-label--selected { border-color: var(--primary); background: var(--surface-container-low); }
+    .option-label--correct { border-color: var(--positive); background: var(--positive-container); }
+    .option-label--wrong { border-color: var(--error); background: var(--background); }
+    .option-radio { margin-top: 0.2rem; width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--primary); cursor: pointer; }
+    .option-letter { font-family: var(--font-mono); font-weight: 700; flex-shrink: 0; }
+    .option-text { line-height: 1.45; }
+
+    .explanation-box {
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border-left: var(--inset-rule);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .explanation-box--correct { border-left: var(--inset-rule-positive); background: var(--surface-container-low); }
+    .explanation-box--wrong { border-left: var(--inset-rule-error); background: var(--background); }
+    .explanation-status--correct { color: var(--positive); font-weight: 800; }
+    .explanation-status--wrong { color: var(--error); font-weight: 800; }
+
+    .verdict-panel {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .verdict-panel--pass { border-left: var(--inset-rule-positive); }
+    .verdict-panel--fail { border-left: var(--inset-rule-error); background: var(--background); }
+
+    .section-block { display: flex; flex-direction: column; gap: var(--space-md); }
+
+    .footer-note {
+      border-top: 2px solid var(--on-surface);
+      padding-top: var(--space-md);
+      padding-bottom: var(--space-xl);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-md); gap: var(--space-lg); }
+      .toolbar-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <header>
+      <div class="index-header">
+        <span>УШК / УИП ОПЕРАТОРУНУН ДАЯРДЫК КУРАЛЫ</span>
+        <span class="index-header__code">V1.0 · ТЕСТ</span>
+      </div>
+      <h1>УИП операторунун интерактивдүү тести</h1>
+      <p class="lede">
+        Шайлоочуларды идентификациялоо жабдуусу (УИП) менен иштөө, аутентификация, биометрия, принтерди тууралоо,
+        ECF каталарын оңдоо жана бюллетенди кайра басып чыгаруу боюнча билимиңизди текшериңиз.
+      </p>
+      <nav class="jump-nav" aria-label="Бөлүмдөргө тез өтүү">
+        <a class="jump-link" href="#scoreboard-section">Упай эсептегич</a>
+        <a class="jump-link" href="#quiz-section">Интерактивдүү тест (18 суроо)</a>
+      </nav>
+    </header>
+
+    <section id="scoreboard-section" class="section-block" aria-labelledby="scoreboard-heading">
+      <h2 id="scoreboard-heading">Жыйынтык жана упай эсептегич</h2>
+
+      <div class="kpi-grid">
+        <div class="kpi-panel">
+          <span class="kpi-panel__label">Учурдагы упай</span>
+          <span class="kpi-panel__value" id="kpi-score">0 / 18</span>
+          <span class="kpi-panel__note tabular" id="kpi-percent">0% туура жооп</span>
+        </div>
+        <div class="kpi-panel">
+          <span class="kpi-panel__label">Даярдык деңгээли (босого 80%)</span>
+          <div>
+            <span class="status-tag status-tag--neutral" id="kpi-status-tag">Тест баштала элек</span>
+          </div>
+          <span class="kpi-panel__note" id="kpi-status-note">Суроолорго жооп бериңиз</span>
+        </div>
+        <div class="kpi-panel">
+          <span class="kpi-panel__label">Жооп берилген суроолор</span>
+          <span class="kpi-panel__value" id="kpi-answered">0 / 18</span>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+        <div class="kpi-panel">
+          <span class="kpi-panel__label">Каталардын саны</span>
+          <span class="kpi-panel__value" id="kpi-wrong">0</span>
+          <span class="kpi-panel__note" id="kpi-mode-note">Машыгуу режими (дароо текшерүү)</span>
+        </div>
+      </div>
+
+      <div class="toolbar-grid">
+        <div class="field-row">
+          <div class="field-group" id="operator-name-group">
+            <label class="field-label" for="operator-name-input">Оператордун Ф.И.О.сы</label>
+            <input type="text" id="operator-name-input" class="text-input" oninput="handleOperatorMetaChange()" placeholder="Мисалы: Асанов Бакыт">
+            <span class="hint-text">УИП талабы боюнча кеминде 5 символ киргизүү керек.</span>
+            <span class="field-error-msg" id="operator-name-error">Ф.И.О. кеминде 5 символдон турушу шарт (4.3-бөлүм).</span>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="uik-number-input">УИК / УШК номери</label>
+            <input type="text" id="uik-number-input" class="text-input tabular" oninput="handleOperatorMetaChange()" placeholder="Мисалы: 1024">
+            <span class="hint-text">Отчетту жүктөп алууда кошулат.</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="quiz-mode-select">Тест өтүү режими</label>
+          <select id="quiz-mode-select" class="text-input" onchange="handleModeChange(this.value)">
+            <option value="practice">Машыгуу режими (жоопту дароо текшерүү)</option>
+            <option value="exam">Сынак режими (аягында текшерүү)</option>
+          </select>
+          <span class="hint-text">Сынак режиминде упай «Тестти текшерүү» баскычын басканда ачылат.</span>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button type="button" class="button" id="primary-action-btn" onclick="handlePrimaryAction()">
+          Жыйынтыкты чыгаруу жана текшерүү
+        </button>
+        <button type="button" class="button button--secondary" id="filter-wrong-btn" onclick="toggleWrongOnly()">
+          Ката жоопторду гана көрүү
+        </button>
+        <button type="button" class="button button--secondary" onclick="exportResultsCsv()">
+          Жыйынтыкты CSV жүктөө
+        </button>
+        <button type="button" class="button button--secondary" id="reset-quiz-btn" onclick="resetQuiz(this)">
+          Тестти кайра баштоо
+        </button>
+        <span class="inline-feedback" id="toolbar-feedback" role="status" aria-live="polite"></span>
+      </div>
+
+      <div id="verdict-panel" class="verdict-panel" hidden>
+        <h3 id="verdict-title">Тест жыйынтыгы</h3>
+        <p id="verdict-body"></p>
+      </div>
+
+      <div class="data-table-wrap">
+        <table class="ruled-table" aria-label="Бөлүмдөр боюнча упайлардын бөлүнүшү">
+          <thead>
+            <tr>
+              <th>Тест бөлүмү</th>
+              <th class="num">Жооп берилди</th>
+              <th class="num">Туура</th>
+              <th class="num">Тактык</th>
+              <th>Визуалдык деңгээл</th>
+            </tr>
+          </thead>
+          <tbody id="category-breakdown-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="quiz-section" class="section-block" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Интерактивдүү тест (18 суроо)</h2>
+      <p class="hint-text">
+        Бөлүм боюнча суроолорду иргөө үчүн төмөнкү баскычтарды колдонуңуз. Ар бир туура жооп — 1 упай.
+      </p>
+
+      <div class="filter-bar" role="group" aria-label="Бөлүм боюнча иргөө">
+        <button type="button" class="button button--active-filter" data-cat="all" onclick="setCategoryFilter('all')">Баары (18)</button>
+        <button type="button" class="button button--secondary" data-cat="ethics" onclick="setCategoryFilter('ethics')">1. Этика (3)</button>
+        <button type="button" class="button button--secondary" data-cat="auth" onclick="setCategoryFilter('auth')">2. Аутентификация (3)</button>
+        <button type="button" class="button button--secondary" data-cat="biometry" onclick="setCategoryFilter('biometry')">3. Биометрия (3)</button>
+        <button type="button" class="button button--secondary" data-cat="printer" onclick="setCategoryFilter('printer')">4. Принтер (3)</button>
+        <button type="button" class="button button--secondary" data-cat="errors" onclick="setCategoryFilter('errors')">5. Каталар (3)</button>
+        <button type="button" class="button button--secondary" data-cat="reprint" onclick="setCategoryFilter('reprint')">6. Кайра басуу (3)</button>
+      </div>
+
+      <div id="questions-container" class="questions-list"></div>
+    </section>
+
+    <footer class="footer-note">
+      Маалымат булагы: УИП операторлору үчүн колдонмо («1.УИП_для_операторов_Руководство_V1.0_RUS_1.0_08112026», бөлүмдөр: этика, 1.1–1.3, 4.1–4.3, 4.12, 5.1).
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const CATEGORIES = [
+      { id: `ethics`, name: `1. Оператордун иши жана этика` },
+      { id: `auth`, name: `2. Аутентификация жана жүктөө` },
+      { id: `biometry`, name: `3. Биометрия жана идентификация` },
+      { id: `printer`, name: `4. Принтерди тууралоо (Меню)` },
+      { id: `errors`, name: `5. Каталарды оңдоо (ECF)` },
+      { id: `reprint`, name: `6. Бюллетенди кайра басуу` }
+    ];
+
+    const QUESTIONS = [
+      {
+        id: 1,
+        cat: `ethics`,
+        catLabel: `Этика жана милдеттер`,
+        question: `Шайлоочу шайлоочулардын тизмесинде жок болуп чыкса, УИП оператору эмне кылышы керек?`,
+        options: [
+          `Тизмеге кирбей калган себебин системадан издеп, оозеки түшүндүрмө бериши керек.`,
+          `Шайлоочуга 119 номериндеги акысыз тынымсыз байланыш кызматына кайрылуу зарылдыгын маалымдашы керек.`,
+          `Өз алдынча кошумча тизмеге киргизип, бюллетень басып бериши керек.`,
+          `УИП жабдуусун өчүрүп, кайра күйгүзүп текшериши керек.`
+        ],
+        correct: 1,
+        explanation: `Операторго шайлоочунун тизмеге кирбей калган себептери тууралуу түшүндүрмө берүүгө тыюу салынат. Мындай учурда бардык уюлдук операторлор үчүн акысыз 119 тынымсыз байланыш номерине чалууну маалымдоо зарыл.`
+      },
+      {
+        id: 2,
+        cat: `ethics`,
+        catLabel: `Этика жана милдеттер`,
+        question: `Кайсы учурда гана УИП жабдуусун шайлоо участогунун имаратынан сыртка алып чыгууга уруксат берилет?`,
+        options: [
+          `Эч кандай шартта имараттан сыртка алып чыгууга уруксат берилбейт.`,
+          `Добуш берүү күнү түшкү тыныгуу маалында гана.`,
+          `Добуш берүү күнүнөн бир күн мурун добуш берүү жайынан тышкары шайлоочуларды идентификациялоону жүргүзүүдө.`,
+          `Түзмөктүн пломбасын ачып, өз алдынча оңдоодон өткөрүү үчүн.`
+        ],
+        correct: 2,
+        explanation: `Жабдууну шайлоо участогунун имаратынан алып чыгууга тыюу салынат — бир гана добуш берүү күнүнөн бир күн мурун жайдан тышкары идентификация жүргүзүүдө уруксат берилет.`
+      },
+      {
+        id: 3,
+        cat: `ethics`,
+        catLabel: `Этика жана милдеттер`,
+        question: `Идентификация өткөндөн кийин чек жана бюллетень басып чыгаруудан мурун оператор шайлоочудан эмнени сөзсүз сурашы керек?`,
+        options: [
+          `Кимге добуш берүүнү пландап жатканын.`,
+          `Бюллетенди кайсы тилде басып чыгаруу керектигин.`,
+          `Шайлоочунун уюлдук телефон номерин.`,
+          `Буга чейин кайсы участкада катталганын.`
+        ],
+        correct: 1,
+        explanation: `«Өтө кылдат болуу» талаптарына ылайык, оператор шайлоочудан бюллетенди кайсы тилде басып чыгарууну сөзсүз суроого милдеттүү.`
+      },
+      {
+        id: 4,
+        cat: `auth`,
+        catLabel: `Аутентификация`,
+        question: `Администратордун смарт-картасын УИПтин үстүнкү слотуна салганда «Номер УИК» жана «Пароль» автоматтык түрдө толот. «ВОЙТИ» баскычын басуудан мурун эмнени текшерүү шарт?`,
+        options: [
+          `Монитордун HDMI кабелин сууруп кайра салуу керек.`,
+          `Тиешелүү талаада пайда болгон УИК номеринин тууралыгын сөзсүз текшерүү керек.`,
+          `Принтердин картриджин алмаштыруу керек.`,
+          `Шайлоочулардын тизмесин кол менен киргизүү керек.`
+        ],
+        correct: 1,
+        explanation: `4.1-бөлүмдөгү маанилүү эскертүү: администратор картасы салынып, УИК номери пайда болгондон кийин ишти улантуудан мурун анын тууралыгын сөзсүз текшерип, анан «ВОЙТИ» баскычын басуу керек.`
+      },
+      {
+        id: 5,
+        cat: `auth`,
+        catLabel: `Аутентификация`,
+        question: `УИП операторунун аты-жөнүн (Ф.И.О.) киргизүүдө узундугу боюнча кандай чектөө бар?`,
+        options: [
+          `Кеминде 3 символ болушу керек.`,
+          `Кеминде 5 символ болушу керек (5тен аз болсо ката чыгат, толук Ф.И.О. киргизүү зарыл).`,
+          `Так 20 символдон ашпашы керек.`,
+          `Бош калтырууга болот, төраганын аты гана жетиштүү.`
+        ],
+        correct: 1,
+        explanation: `4.3-бөлүм боюнча УИП операторунун аты-жөнү кеминде 5 символдон турушу керек. Эгер 5 символдон аз киргизилсе, ката жөнүндө билдирүү пайда болот.`
+      },
+      {
+        id: 6,
+        cat: `auth`,
+        catLabel: `Аутентификация`,
+        question: `Интернет байланышы туруктуу болуп, дата/убакыт жашыл, панель көк жана баскычта «0» турганда УИПти туура өчүрүү тартиби кандай?`,
+        options: [
+          `«Отключение системы» баскычын басып, андан соң кубат баскычын 5 секунд кармап, экранда чыккан «Выключить» баскычын басуу.`,
+          `Токтоосуз розеткадан электр зымын сууруп салуу.`,
+          `Администратор картасын сууруп, кубат баскычын 1 жолу тез басуу.`,
+          `Принтердин капкагын ачып, «Остановить печать» баскычын басуу.`
+        ],
+        correct: 0,
+        explanation: `Дата/убакыт жашыл, үстүнкү панель көк болуп, баскычта «0» турса синхрондоштуруу ийгиликтүү өткөн. «Отключение системы» баскычын басып, андан кийин кубат баскычын 5 секунд кармап «Выключить» баскычын басуу керек.`
+      },
+      {
+        id: 7,
+        cat: `biometry`,
+        catLabel: `Биометрия`,
+        question: `1.3-бөлүмгө ылайык, УИП операторунун экранында шайлоочуну текшерүү жана бюллетень берүү этаптары кайсы тартипте өтөт?`,
+        options: [
+          `Бюллетень басуу → Манжа изи → Бет биометриясы → Күбөлүктү күтүү.`,
+          `Күбөлүктү күтүү → Инсандыкты тастыктоо → Манжа изин сканерлөө → Бет биометриясын тартуу → Бюллетень басып чыгаруу.`,
+          `Манжа изи → Күбөлүктү күтүү → Инсандыкты тастыктоо → Бюллетень басып чыгаруу.`,
+          `Бет биометриясы → Манжа изи → Инсандыкты тастыктоо → Күбөлүктү күтүү.`
+        ],
+        correct: 1,
+        explanation: `Оператордун экранындагы так ырааттуулук: Ожидание удостоверения → Удостоверение личности → Сканирование отпечатка пальца → Съемка биометрии лица → Печать бюллетеня.`
+      },
+      {
+        id: 8,
+        cat: `biometry`,
+        catLabel: `Биометрия`,
+        question: `1.2-бөлүмдөгү күтүү режиминде УИП шайлоочунун инсандыгын тастыктоо үчүн кайсы документ же кодду кабыл алат?`,
+        options: [
+          `Банктык төлөм картасы же эмгек китепчеси.`,
+          `ID-карта же «Түндүк» тиркемесиндеги QR-код.`,
+          `Студенттик билет же кызматтык күбөлүк.`,
+          `СМС-код же кагаз түрүндөгү маалымкат.`
+        ],
+        correct: 1,
+        explanation: `Система ишке киргенде «Режим ожидания ID-карты или QR-код Түндүк» режиминде шайлоочунун документин же санарип QR-кодун күтөт.`
+      },
+      {
+        id: 9,
+        cat: `biometry`,
+        catLabel: `Биометрия`,
+        question: `Идентификация учурунда Face-ID жана манжа изинен тышкары оператор мониторго карап кайсы визуалдык салыштырууну жүргүзүүгө тийиш?`,
+        options: [
+          `Шайлоочунун жашын добуш берүү урнасынын номери менен салыштыруу.`,
+          `Монитордо көрсөтүлгөн шайлоочунун сүрөтү менен анын жүзүн визуалдык салыштыруу.`,
+          `Сырттагы байкоочулардын санын саноо.`,
+          `Паспорттун тышкы мукабасынын түсүн текшерүү.`
+        ],
+        correct: 1,
+        explanation: `Оператордук этика жана милдеттер боюнча оператор монитордо көрсөтүлгөн сүрөт менен шайлоочунун жүзүн визуалдык салыштырууда өтө кылдат болушу керек.`
+      },
+      {
+        id: 10,
+        cat: `printer`,
+        catLabel: `Принтерди тууралоо`,
+        question: `5.1-бөлүмдөгү УИП башкаруу менюсунда «Проверить принтер» (Принтерди текшерүү) пункту кайсы катар номерде жайгашкан?`,
+        options: [
+          `1-пункт`,
+          `2-пункт`,
+          `4-пункт`,
+          `7-пункт`
+        ],
+        correct: 1,
+        explanation: `УИП башкаруу менюсунун тартиби: 1. Остановить печать, 2. Проверить принтер, 3. Выровнять бумагу, 4. Извлечь бумагу.`
+      },
+      {
+        id: 11,
+        cat: `printer`,
+        catLabel: `Принтерди тууралоо`,
+        question: `Басып чыгаруу сапаты начарлап, боёк үзүлүп түшсө, басып чыгаруучу баштыкты тазалоо («Очистка головки») үчүн менюнун кайсы пункту тандалат?`,
+        options: [
+          `3. Выровнять бумагу`,
+          `5. Очистка головки`,
+          `6. Обрезка бумаги`,
+          `8. Заменить картридж`
+        ],
+        correct: 1,
+        explanation: `Менюда 5-пункт «Очистка головки» (баштыкты тазалоо), ал эми 8-пункт «Заменить картридж» (картридж алмаштыруу) болуп саналат.`
+      },
+      {
+        id: 12,
+        cat: `printer`,
+        catLabel: `Принтерди тууралоо`,
+        question: `Кагаз кыйшайып же тыгылып калганда аны түздөө жана чыгаруу үчүн башкаруу менюсунун кайсы эки пункту колдонулат?`,
+        options: [
+          `1 (Остановить печать) жана 8 (Заменить картридж)`,
+          `3 (Выровнять бумагу) жана 4 (Извлечь бумагу)`,
+          `2 (Проверить принтер) жана 6 (Обрезка бумаги)`,
+          `5 (Очистка головки) жана 7 (Подача бумаги)`
+        ],
+        correct: 1,
+        explanation: `3-пункт — «Выровнять бумагу» (кагазды түздөө), 4-пункт — «Извлечь бумагу» (кагазды чыгаруу).`
+      },
+      {
+        id: 13,
+        cat: `errors`,
+        catLabel: `Каталарды оңдоо`,
+        question: `Диагностикада ECF-пакет жок же бузулган деген билдирүү чыгып, сап кызыл түс менен белгиленсе эмне кылуу керек?`,
+        options: [
+          `«Пропустить» баскычын басып, ишти баштоо керек.`,
+          `Бул экранда «Продолжить» баскычы жок; жаңыртылган ECF-пакетти жүктөп колдонгондон кийин «Повторить» баскычын басуу керек.`,
+          `«Продолжить» баскычын басып, шайлоочуларды өткөрө берүү керек.`,
+          `USB флеш-картаны сууруп алып ыргытып салуу керек.`
+        ],
+        correct: 1,
+        explanation: `1.1-бөлүм боюнча ECF-пакет жок же бузулган учурда сап кызыл болуп, «Продолжить» баскычы экранда болбойт. Жаңыртылган пакетти жүктөп колдонуп, «Повторить» баскычын басуу шарт.`
+      },
+      {
+        id: 14,
+        cat: `errors`,
+        catLabel: `Каталарды оңдоо`,
+        question: `Сервердеги ECF версиясын текшерүү ишке ашпай калганда (кызыл эскертүү), оператордо кандай эки тандоо болот?`,
+        options: [
+          `Принтердин баштыгын тазалоо же картриджди алмаштыруу.`,
+          `USB-топтогучтагы учурдагы ECF-пакет менен улантуу («Продолжить») же текшерүүнү кайра өткөрүү («Повторить»).`,
+          `Түзмөктү оңдоо үчүн пломбасын бузуп ачуу.`,
+          `Смарт-картасыз эле добуш берүүнү баштоо.`
+        ],
+        correct: 1,
+        explanation: `Серверден ECF версиясын текшерүү мүмкүн болбой калганда, экранда эскертүү белгиси чыгып, «Продолжить» (USBдеги пакет менен улантуу) же «Повторить» (текшерүүнү кайталоо) баскычтары сунушталат.`
+      },
+      {
+        id: 15,
+        cat: `errors`,
+        catLabel: `Каталарды оңдоо`,
+        question: `Эгерде шайлоо буга чейин ачылган болсо, ECF жүктөө экранында тутум эмнени көрсөтөт?`,
+        options: [
+          `«Загрузка ECF недоступна, пока выборы открыты» билдирүүсү, ECF сабында «Отключен» статусу, ал эми жашыл фон жана текшерүү белгиси өзгөрүүсүз калат.`,
+          `Бардык экран кызылга боёлуп, шайлоо автоматтык түрдө жабылат.`,
+          `«Нет активного пакета ECF» билдирүүсү чыгып, принтер блоктолот.`,
+          `Смарт-картаны форматка салуу сунушу чыгат.`
+        ],
+        correct: 0,
+        explanation: `Шайлоо ачык болгондо ECF жүктөө жеткиликсиз болуп, «Отключен» статусу көрсөтүлөт, бирок жашыл фон жана текшерүү белгиси өзгөрүүсүз калат.`
+      },
+      {
+        id: 16,
+        cat: `reprint`,
+        catLabel: `Кайра басып чыгаруу`,
+        question: `Шайлоочу бюллетенди бузуп алса (испортил), УИП аркылуу жаңы бюллетень басып чыгаруу процесси кандай башталат?`,
+        options: [
+          `Оператор эч кандай акт түзбөстөн жаңы бюллетень басып берет.`,
+          `Шайлоочу УИК төрагасына кайрылып акт түзүлөт; оператор бузулган бюллетенди алып «Распознать QR» белгилеп QR-кодду сканерлейт, анан администратор картасын салып жаңысын басат.`,
+          `Шайлоочу кайра кезегине туруп, башка жарандын паспортун көрсөтөт.`,
+          `Оператор «Очистка головки» пунктун басып, баштапкы отчетту кайра басат.`
+        ],
+        correct: 1,
+        explanation: `4.12-бөлүм боюнча: төрагага кайрылуу жана акт түзүү → оператор «Распознать QR» белгилеп камера менен QR-кодду сканерлейт → сырсөз сураганда администратор картасын слотко салып жаңы бюллетень басат.`
+      },
+      {
+        id: 17,
+        cat: `reprint`,
+        catLabel: `Кайра басып чыгаруу`,
+        question: `Басып чыгарууда бюллетень тыгылып калып, кагазды сууруп алган соң шайлоочунун паспортунун MRZ-зонасын кайра окутканда экранда эмне көрсөтүлөт?`,
+        options: [
+          `Маалыматтар чыкпайт, «УИК номери туура эмес» катасы чыгат.`,
+          `Шайлоочунун маалыматтары чыгат, бирок экрандын фону кызыл түскө боёлот — ошол учурда администратор картасын салып кайталап басуу керек.`,
+          `Фон жашыл болуп, «Пропустить» баскычы пайда болот.`,
+          `Түндүк тиркемесин өчүрүү талап кылынат.`
+        ],
+        correct: 1,
+        explanation: `Тыгылган кагазды алгандан кийин паспорттун MRZ-зонасын кайра окутканда шайлоочунун маалыматтары кызыл фондо көрсөтүлөт. Ошол маалда слотко администратордун картасын салып кайталап бюллетень басып чыгаруу зарыл.`
+      },
+      {
+        id: 18,
+        cat: `reprint`,
+        catLabel: `Кайра басып чыгаруу`,
+        question: `Принтерге тыгылып калган (бузулган) бюллетень андан ары эмне кылынууга тийиш?`,
+        options: [
+          `Оператордун чөнтөгүндө же столунда сакталат.`,
+          `Майдалап жыртылып, таштанды челегине ташталат.`,
+          `Милдеттүү түрдө акт түзүү менен жоюу (погашение) үчүн УИК төрагасына өткөрүлүп берилет.`,
+          `Шайлоочунун өзүнө кошумча тиркеме катары берилет.`
+        ],
+        correct: 2,
+        explanation: `4.12-бөлүмдөгү так талап: тыгылып калган (бузулган) бюллетень милдеттүү түрдө акт түзүү менен жоюу (погашение) үчүн УИК төрагасына өткөрүлүп берилет.`
+      }
+    ];
+
+    const LETTERS = [`A`, `Б`, `В`, `Г`];
+
+    const appState = {
+      mode: `practice`,
+      activeCategory: `all`,
+      showWrongOnly: false,
+      graded: false,
+      answers: {},
+      operatorName: ``,
+      uikNumber: ``
+    };
+
+    function handleOperatorMetaChange() {
+      const nameInput = document.getElementById(`operator-name-input`);
+      const uikInput = document.getElementById(`uik-number-input`);
+      const nameGroup = document.getElementById(`operator-name-group`);
+
+      if (nameInput) {
+        appState.operatorName = nameInput.value;
+        const trimmedLen = nameInput.value.trim().length;
+        if (nameGroup) {
+          if (trimmedLen > 0 && trimmedLen < 5) {
+            nameGroup.classList.add(`field-group--error`);
+          } else {
+            nameGroup.classList.remove(`field-group--error`);
+          }
+        }
+      }
+      if (uikInput) {
+        appState.uikNumber = uikInput.value;
+      }
+      persistState();
+    }
+
+    function handleModeChange(newMode) {
+      appState.mode = newMode === `exam` ? `exam` : `practice`;
+      if (appState.mode === `practice`) {
+        appState.graded = false;
+      }
+      const modeNote = document.getElementById(`kpi-mode-note`);
+      if (modeNote) {
+        modeNote.textContent = appState.mode === `practice`
+          ? `Машыгуу режими (дароо текшерүү)`
+          : `Сынак режими (текшерүүдөн кийин ачылат)`;
+      }
+      renderQuestions();
+      updateScoreboard();
+      persistState();
+    }
+
+    function setCategoryFilter(catId) {
+      appState.activeCategory = catId;
+      const btns = document.querySelectorAll(`.filter-bar button[data-cat]`);
+      btns.forEach(function(btn) {
+        if (btn.dataset.cat === catId) {
+          btn.classList.remove(`button--secondary`);
+          btn.classList.add(`button--active-filter`);
+        } else {
+          btn.classList.remove(`button--active-filter`);
+          btn.classList.add(`button--secondary`);
+        }
+      });
+      applyQuestionVisibility();
+      persistState();
+    }
+
+    function toggleWrongOnly() {
+      appState.showWrongOnly = !appState.showWrongOnly;
+      const btn = document.getElementById(`filter-wrong-btn`);
+      if (btn) {
+        btn.textContent = appState.showWrongOnly
+          ? `Бардык суроолорду көрсөтүү`
+          : `Ката жоопторду гана көрүү`;
+      }
+      applyQuestionVisibility();
+      persistState();
+    }
+
+    function selectAnswer(qId, optIndex) {
+      appState.answers[String(qId)] = optIndex;
+      if (appState.mode === `practice`) {
+        renderQuestionCard(qId);
+      } else {
+        updateOptionSelectionVisuals(qId, optIndex);
+      }
+      updateScoreboard();
+      applyQuestionVisibility();
+      persistState();
+    }
+
+    function updateOptionSelectionVisuals(qId, optIndex) {
+      const card = document.getElementById(`q-card-${qId}`);
+      if (!card) return;
+      const labels = card.querySelectorAll(`.option-label`);
+      labels.forEach(function(lbl, idx) {
+        if (idx === optIndex) {
+          lbl.classList.add(`option-label--selected`);
+        } else {
+          lbl.classList.remove(`option-label--selected`);
+        }
+      });
+    }
+
+    function handlePrimaryAction() {
+      const feedback = document.getElementById(`toolbar-feedback`);
+      const answeredCount = Object.keys(appState.answers).length;
+
+      if (appState.mode === `exam` && answeredCount < QUESTIONS.length && !appState.graded) {
+        const remaining = QUESTIONS.length - answeredCount;
+        if (feedback) {
+          feedback.classList.add(`inline-feedback--error`);
+          feedback.textContent = `Бардык суроого жооп бериңиз (дагы ${remaining} суроо калды) же машыгуу режимине өтүңүз.`;
+        }
+        const firstUnanswered = QUESTIONS.find(function(q) {
+          return appState.answers[String(q.id)] === undefined;
+        });
+        if (firstUnanswered) {
+          setCategoryFilter(`all`);
+          const el = document.getElementById(`q-card-${firstUnanswered.id}`);
+          if (el) el.scrollIntoView({ behavior: `smooth`, block: `center` });
+        }
+        return;
+      }
+
+      appState.graded = true;
+      if (feedback) {
+        feedback.classList.remove(`inline-feedback--error`);
+        feedback.textContent = `Жыйынтык эсептелди.`;
+      }
+      renderQuestions();
+      updateScoreboard();
+      showVerdictBanner();
+      persistState();
+    }
+
+    function showVerdictBanner() {
+      const panel = document.getElementById(`verdict-panel`);
+      const title = document.getElementById(`verdict-title`);
+      const body = document.getElementById(`verdict-body`);
+      if (!panel || !title || !body) return;
+
+      const stats = computeStats();
+      panel.hidden = false;
+      panel.classList.remove(`verdict-panel--pass`, `verdict-panel--fail`);
+
+      if (stats.answered === 0) {
+        title.textContent = `Тест али баштала элек`;
+        body.textContent = `Суроолорго жооп бергенден кийин даярдык деңгээли эсептелет.`;
+        return;
+      }
+
+      if (stats.percent >= 80) {
+        panel.classList.add(`verdict-panel--pass`);
+        title.textContent = `Жыйынтык: Ишке даяр (${stats.correct} / ${QUESTIONS.length} · ${stats.percent}%)`;
+        body.textContent = `Куттуктайбыз! УИП жабдуусу менен иштөө, аутентификация, биометрия, принтерди башкаруу, ECF каталарын оңдоо жана бюллетенди кайра басып чыгаруу боюнча өтүү босогосунан (80%) ийгиликтүү өттүңүз.`;
+      } else if (stats.percent >= 60) {
+        panel.classList.add(`verdict-panel--fail`);
+        title.textContent = `Жыйынтык: Кошумча даярдык керек (${stats.correct} / ${QUESTIONS.length} · ${stats.percent}%)`;
+        body.textContent = `Негизги түшүнүктөр бар, бирок өтүү босогосу 80%. Жогорудагы бөлүмдөр таблицасынан төмөн упай алган темаларды карап, ката кетирген суроолорду кайталап чыгыңыз.`;
+      } else {
+        panel.classList.add(`verdict-panel--fail`);
+        title.textContent = `Жыйынтык: Колдонмону кайра окуу зарыл (${stats.correct} / ${QUESTIONS.length} · ${stats.percent}%)`;
+        body.textContent = `Упай 60% дан төмөн. Участоктук шайлоо комиссиясында иштөөдөн мурун «Ката жоопторду гана көрүү» баскычын басып, ар бир эрежени маалымдамадан кайра окуп чыгыңыз.`;
+      }
+    }
+
+    function resetQuiz(btn) {
+      const feedback = document.getElementById(`toolbar-feedback`);
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Ырастаңыз: дагы басыңыз`;
+        if (feedback) {
+          feedback.classList.remove(`inline-feedback--error`);
+          feedback.textContent = `Бардык жоопторду өчүрүү үчүн кайра басыңыз.`;
+        }
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Тестти кайра баштоо`;
+      }
+      appState.answers = {};
+      appState.graded = false;
+      appState.showWrongOnly = false;
+      const wrongBtn = document.getElementById(`filter-wrong-btn`);
+      if (wrongBtn) wrongBtn.textContent = `Ката жоопторду гана көрүү`;
+      const verdict = document.getElementById(`verdict-panel`);
+      if (verdict) verdict.hidden = true;
+      if (feedback) {
+        feedback.classList.remove(`inline-feedback--error`);
+        feedback.textContent = `Тест тазаланды, жаңыдан баштасаңыз болот.`;
+      }
+      renderQuestions();
+      updateScoreboard();
+      persistState();
+    }
+
+    function computeStats() {
+      let answered = 0;
+      let correct = 0;
+      let wrong = 0;
+      const byCat = {};
+
+      CATEGORIES.forEach(function(c) {
+        byCat[c.id] = { total: 0, answered: 0, correct: 0 };
+      });
+
+      QUESTIONS.forEach(function(q) {
+        byCat[q.cat].total += 1;
+        const chosen = appState.answers[String(q.id)];
+        if (chosen !== undefined) {
+          answered += 1;
+          byCat[q.cat].answered += 1;
+          if (chosen === q.correct) {
+            correct += 1;
+            byCat[q.cat].correct += 1;
+          } else {
+            wrong += 1;
+          }
+        }
+      });
+
+      const percent = Math.round((correct / QUESTIONS.length) * 100);
+      return { answered: answered, correct: correct, wrong: wrong, percent: percent, byCat: byCat };
+    }
+
+    function updateScoreboard() {
+      const stats = computeStats();
+      const revealResults = appState.mode === `practice` || appState.graded;
+
+      const scoreEl = document.getElementById(`kpi-score`);
+      const percentEl = document.getElementById(`kpi-percent`);
+      const answeredEl = document.getElementById(`kpi-answered`);
+      const wrongEl = document.getElementById(`kpi-wrong`);
+      const progressFill = document.getElementById(`progress-fill`);
+      const tagEl = document.getElementById(`kpi-status-tag`);
+      const noteEl = document.getElementById(`kpi-status-note`);
+
+      if (answeredEl) answeredEl.textContent = `${stats.answered} / ${QUESTIONS.length}`;
+      if (progressFill) {
+        const pctAnswered = Math.round((stats.answered / QUESTIONS.length) * 100);
+        progressFill.style.width = `${pctAnswered}%`;
+      }
+
+      if (revealResults) {
+        if (scoreEl) scoreEl.textContent = `${stats.correct} / ${QUESTIONS.length}`;
+        if (percentEl) percentEl.textContent = `${stats.percent}% туура жооп`;
+        if (wrongEl) wrongEl.textContent = String(stats.wrong);
+
+        if (tagEl && noteEl) {
+          tagEl.classList.remove(`status-tag--positive`, `status-tag--warning`, `status-tag--neutral`);
+          if (stats.answered === 0) {
+            tagEl.classList.add(`status-tag--neutral`);
+            tagEl.textContent = `Тест баштала элек`;
+            noteEl.textContent = `Суроолорго жооп бериңиз`;
+          } else if (stats.percent >= 80) {
+            tagEl.classList.add(`status-tag--positive`);
+            tagEl.textContent = `Даяр (Өттү)`;
+            noteEl.textContent = `80% босогодон жогору`;
+          } else if (stats.percent >= 60) {
+            tagEl.classList.add(`status-tag--warning`);
+            tagEl.textContent = `Кошумча даярдык`;
+            noteEl.textContent = `Өтүү босогосу: 80%`;
+          } else {
+            tagEl.classList.add(`status-tag--warning`);
+            tagEl.textContent = `Кайра окуу зарыл`;
+            noteEl.textContent = `Упай 60% дан төмөн`;
+          }
+        }
+      } else {
+        if (scoreEl) scoreEl.textContent = `Жашыруун`;
+        if (percentEl) percentEl.textContent = `Сынак бүткөндө эсептелет`;
+        if (wrongEl) wrongEl.textContent = `—`;
+        if (tagEl && noteEl) {
+          tagEl.classList.remove(`status-tag--positive`, `status-tag--warning`);
+          tagEl.classList.add(`status-tag--neutral`);
+          tagEl.textContent = `Сынак жүрүүдө`;
+          noteEl.textContent = `${stats.answered} суроого жооп берилди`;
+        }
+      }
+
+      renderCategoryBreakdown(stats, revealResults);
+      if (appState.graded) showVerdictBanner();
+    }
+
+    function renderCategoryBreakdown(stats, revealResults) {
+      const tbody = document.getElementById(`category-breakdown-body`);
+      if (!tbody) return;
+
+      const rowsHtml = CATEGORIES.map(function(c) {
+        const d = stats.byCat[c.id];
+        const pct = d.total > 0 ? Math.round((d.correct / d.total) * 100) : 0;
+        const correctCell = revealResults ? `${d.correct} / ${d.total}` : `—`;
+        const pctCell = revealResults ? `${pct}%` : `—`;
+        const barWidth = revealResults ? pct : 0;
+        return `
+          <tr>
+            <td><strong>${c.name}</strong></td>
+            <td class="num">${d.answered} / ${d.total}</td>
+            <td class="num">${correctCell}</td>
+            <td class="num">${pctCell}</td>
+            <td>
+              <span class="mini-bar-wrap" aria-hidden="true">
+                <span class="mini-bar-fill" style="display:block;width:${barWidth}%;"></span>
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join(``);
+
+      tbody.innerHTML = rowsHtml;
+    }
+
+    function renderQuestionCard(qId) {
+      const q = QUESTIONS.find(function(item) { return item.id === qId; });
+      const existing = document.getElementById(`q-card-${qId}`);
+      if (!q || !existing) return;
+      existing.innerHTML = buildQuestionCardInnerHtml(q);
+    }
+
+    function buildQuestionCardInnerHtml(q) {
+      const chosen = appState.answers[String(q.id)];
+      const isAnswered = chosen !== undefined;
+      const reveal = (appState.mode === `practice` && isAnswered) || appState.graded;
+      const isCorrect = isAnswered && chosen === q.correct;
+
+      const optionsHtml = q.options.map(function(optText, idx) {
+        let extraClass = ``;
+        if (reveal) {
+          if (idx === q.correct) {
+            extraClass = `option-label--correct`;
+          } else if (idx === chosen && idx !== q.correct) {
+            extraClass = `option-label--wrong`;
+          }
+        } else if (idx === chosen) {
+          extraClass = `option-label--selected`;
+        }
+
+        const checkedAttr = chosen === idx ? `checked` : ``;
+        return `
+          <label class="option-label ${extraClass}">
+            <input
+              type="radio"
+              class="option-radio"
+              name="q-${q.id}"
+              value="${idx}"
+              ${checkedAttr}
+              onchange="selectAnswer(${q.id}, ${idx})"
+            >
+            <span class="option-letter">${LETTERS[idx]}.</span>
+            <span class="option-text">${optText}</span>
+          </label>
+        `;
+      }).join(``);
+
+      let explanationHtml = ``;
+      if (reveal) {
+        const statusCls = isCorrect ? `explanation-box--correct` : `explanation-box--wrong`;
+        const labelCls = isCorrect ? `explanation-status--correct` : `explanation-status--wrong`;
+        const statusText = isCorrect
+          ? `Туура жооп (+1 упай)`
+          : (isAnswered ? `Ката жооп (Туура вариант: ${LETTERS[q.correct]})` : `Жооп берилген жок (Туура вариант: ${LETTERS[q.correct]})`);
+        explanationHtml = `
+          <div class="explanation-box ${statusCls}">
+            <span class="${labelCls}">${statusText}</span>
+            <p>${q.explanation}</p>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="question-meta">
+          <span class="step-badge">${q.id}</span>
+          <span class="status-tag">${q.catLabel}</span>
+        </div>
+        <h3 class="question-title">${q.question}</h3>
+        <fieldset class="options-fieldset">
+          <legend class="options-legend">Суроо ${q.id} жооп варианттары</legend>
+          ${optionsHtml}
+        </fieldset>
+        ${explanationHtml}
+      `;
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById(`questions-container`);
+      if (!container) return;
+
+      container.innerHTML = QUESTIONS.map(function(q) {
+        return `<article class="question-block" id="q-card-${q.id}">${buildQuestionCardInnerHtml(q)}</article>`;
+      }).join(``);
+
+      applyQuestionVisibility();
+    }
+
+    function applyQuestionVisibility() {
+      const reveal = appState.mode === `practice` || appState.graded;
+      let visibleCount = 0;
+
+      QUESTIONS.forEach(function(q) {
+        const card = document.getElementById(`q-card-${q.id}`);
+        if (!card) return;
+        const catMatch = appState.activeCategory === `all` || appState.activeCategory === q.cat;
+        const chosen = appState.answers[String(q.id)];
+        const isWrong = reveal && chosen !== undefined && chosen !== q.correct;
+        const wrongMatch = !appState.showWrongOnly || isWrong;
+
+        const show = catMatch && wrongMatch;
+        card.hidden = !show;
+        if (show) visibleCount += 1;
+      });
+
+      const feedback = document.getElementById(`toolbar-feedback`);
+      if (appState.showWrongOnly && visibleCount === 0 && feedback) {
+        feedback.classList.remove(`inline-feedback--error`);
+        feedback.textContent = `Тандалган бөлүмдө азырынча ката жооп жок.`;
+      }
+    }
+
+    function exportResultsCsv() {
+      const stats = computeStats();
+      const opName = (appState.operatorName || `Көрсөтүлгөн эмес`).replace(/"/g, `""`);
+      const uik = (appState.uikNumber || `Көрсөтүлгөн эмес`).replace(/"/g, `""`);
+
+      const lines = [
+        `"УИП операторунун тести — жыйынтык"`,
+        `"Оператор","${opName}"`,
+        `"УИК номери","${uik}"`,
+        `"Жалпы упай","${stats.correct} / ${QUESTIONS.length} (${stats.percent}%)"`,
+        `""`,
+        `"Суроо №","Бөлүм","Берилген жооп","Туура жооп","Натыйжа"`
+      ];
+
+      QUESTIONS.forEach(function(q) {
+        const chosen = appState.answers[String(q.id)];
+        const chosenLabel = chosen !== undefined ? LETTERS[chosen] : `Жооп жок`;
+        const correctLabel = LETTERS[q.correct];
+        const res = chosen === undefined ? `Белгиленген жок` : (chosen === q.correct ? `Туура` : `Ката`);
+        lines.push(`"${q.id}","${q.catLabel}","${chosenLabel}","${correctLabel}","${res}"`);
+      });
+
+      const csvContent = `\uFEFF` + lines.join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `uip-test-results.csv`
+        });
+      } else {
+        const blob = new Blob([csvContent], { type: `text/csv;charset=utf-8;` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = `uip-test-results.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      const feedback = document.getElementById(`toolbar-feedback`);
+      if (feedback) {
+        feedback.classList.remove(`inline-feedback--error`);
+        feedback.textContent = `Жыйынтык CSV түрүндө жүктөлдү.`;
+      }
+    }
+
+    async function persistState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) {
+        return;
+      }
+      try {
+        await window.notebookAppApi.setAppState({
+          mode: appState.mode,
+          activeCategory: appState.activeCategory,
+          showWrongOnly: appState.showWrongOnly,
+          graded: appState.graded,
+          answers: appState.answers,
+          operatorName: appState.operatorName,
+          uikNumber: appState.uikNumber
+        });
+      } catch (e) {
+        /* Ignore storage errors outside host */
+      }
+    }
+
+    function applyRestoredState(saved) {
+      if (!saved || typeof saved !== `object`) return;
+
+      if (saved.mode === `practice` || saved.mode === `exam`) appState.mode = saved.mode;
+      if (typeof saved.activeCategory === `string`) appState.activeCategory = saved.activeCategory;
+      if (typeof saved.showWrongOnly === `boolean`) appState.showWrongOnly = saved.showWrongOnly;
+      if (typeof saved.graded === `boolean`) appState.graded = saved.graded;
+      if (saved.answers && typeof saved.answers === `object`) appState.answers = saved.answers;
+      if (typeof saved.operatorName === `string`) appState.operatorName = saved.operatorName;
+      if (typeof saved.uikNumber === `string`) appState.uikNumber = saved.uikNumber;
+
+      const modeSel = document.getElementById(`quiz-mode-select`);
+      if (modeSel) modeSel.value = appState.mode;
+
+      const nameInput = document.getElementById(`operator-name-input`);
+      if (nameInput) nameInput.value = appState.operatorName;
+
+      const uikInput = document.getElementById(`uik-number-input`);
+      if (uikInput) uikInput.value = appState.uikNumber;
+
+      const wrongBtn = document.getElementById(`filter-wrong-btn`);
+      if (wrongBtn) {
+        wrongBtn.textContent = appState.showWrongOnly
+          ? `Бардык суроолорду көрсөтүү`
+          : `Ката жоопторду гана көрүү`;
+      }
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          applyRestoredState(saved);
+        } catch (e) {
+          /* Start fresh */
+        }
+      }
+
+      handleOperatorMetaChange();
+      setCategoryFilter(appState.activeCategory);
+      renderQuestions();
+      updateScoreboard();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
