@@ -2126,7 +2126,7 @@ function sendToGoogleSheet() {
   formData.append("testName", document.title || "Оператор тести");
   formData.append("score", score || "Аяктады");
 
-  fetch("https://google.com", {
+    fetch("https://script.google.com/macros/s/AKfycbxBnwpzYGjt1Jw0rY1bw5cGdoGeV15oo8DtKoA-ZGRE2l-LcKvDjlTwOjZvk2vRyhzg/exec", {
     method: "POST",
     mode: "no-cors",
     body: formData
