@@ -1331,7 +1331,7 @@ document.addEventListener('click', function(e) {
       formData.append("testName", document.title || "УИП операторунун тести");
       formData.append("score", score);
 
-      fetch("https://google.com", {
+       fetch("https://script.google.com/macros/s/AKfycbxBnwpzYGjt1Jw0rY1bw5cGdoGeV15oo8DtKoA-ZGRE2l-LcKvDjlTwOjZvk2vRyhzg/exec", {
         method: "POST",
         mode: "no-cors",
         body: formData
