@@ -2086,36 +2086,86 @@
 
     initApp();
     </script>
- <script>
-document.addEventListener('click', function(e) {
-  const btn = e.target.closest('button');
-  // Эгер "Жыйынтыкты чыгаруу", "Текшерүү" же "Бүтүрүү" баскычы басылса:
-  if (btn && (btn.textContent.includes('Жыйынтыкты') || btn.textContent.includes('Текшерүү') || btn.textContent.includes('Аяктоо'))) {
-    setTimeout(() => {
-      const inputs = document.querySelectorAll('input[type="text"], input:not([type])');
-      const name = inputs[0] ? inputs[0].value.trim() : "Аты жазылган эмес";
-      const uik = inputs[1] ? inputs[1].value.trim() : "УИК жазылган эмес";
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  // 1. Баракчанын жогору жагына УИП тестиндегидей Аты-жөнү жана УИК талаасын кошуу
+  const box = document.createElement("div");
+  box.style.cssText = "max-width:1100px; margin:16px auto; padding:16px 20px; background:#fff; border:1px solid #d1d5db; border-radius:8px; font-family:system-ui,sans-serif; display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; box-shadow:0 1px 3px rgba(0,0,0,0.05);";
+  box.innerHTML = `
+    <div style="flex:1; min-width:220px;">
+      <label style="display:block; font-size:13px; font-weight:700; color:#111827; margin-bottom:4px;">Оператордун аты-жөнү *</label>
+      <input id="asu-op-name" type="text" placeholder="Мисалы: Асанов Үсөн" style="width:100%; box-sizing:border-box; padding:9px 12px; border:1px solid #9ca3af; border-radius:6px; font-size:15px;">
+    </div>
+    <div style="flex:1; min-width:180px;">
+      <label style="display:block; font-size:13px; font-weight:700; color:#111827; margin-bottom:4px;">УШК / УШК номери *</label>
+      <input id="asu-op-uik" type="text" placeholder="Мисалы: 4115" style="width:100%; box-sizing:border-box; padding:9px 12px; border:1px solid #9ca3af; border-radius:6px; font-size:15px;">
+    </div>
+    <div>
+      <button id="asu-send-btn" type="button" style="padding:10px 18px; background:#111827; color:#fff; border:none; border-radius:6px; font-size:14px; font-weight:600; cursor:pointer;">Жыйынтыкты жөнөтүү</button>
+    </div>
+    <div id="asu-status" style="width:100%; font-size:13px; color:#059669; font-weight:600;"></div>
+  `;
 
-      // Экрандагы "17 / 18" сыяктуу упайды автоматтык түрдө табуу
-      const scoreMatch = document.body.innerText.match(/(\d+\s*\/\s*\d+)/);
-      const score = scoreMatch ? scoreMatch[1] : "Аяктады";
-
-      const formData = new URLSearchParams();
-      formData.append("name", name);
-      formData.append("uik", uik);
-      formData.append("testName", document.title || "АСУ операторунун тести");
-      formData.append("score", score);
-
-       fetch("https://script.google.com/macros/s/AKfycbxBnwpzYGjt1Jw0rY1bw5cGdoGeV15oo8DtKoA-ZGRE2l-LcKvDjlTwOjZvk2vRyhzg/exec", {
-        method: "POST",
-        mode: "no-cors",
-        body: formData
-      });
-    }, 300);
+  // Тесттин башкы заголовгунун астына коюу
+  const header = document.querySelector("header") || document.body.firstElementChild;
+  if (header && header.parentNode) {
+    header.parentNode.insertBefore(box, header.nextSibling);
+  } else {
+    document.body.prepend(box);
   }
-});
-</script>
 
+  let isSent = false;
+
+  // 2. Google Таблицага жөнөтүү функциясы
+  function sendAsuResult(isAuto) {
+    const name = document.getElementById("asu-op-name").value.trim();
+    const uik = document.getElementById("asu-op-uik").value.trim();
+    const status = document.getElementById("asu-status");
+    const btn = document.getElementById("asu-send-btn");
+
+    if (!name) {
+      if (!isAuto) alert("Сураныч, жогору жакка аты-жөнүңүздү жазыңыз!");
+      return;
+    }
+
+    // Оң жактагы "0 / 24 (0%)" деген упайды автоматтык түрдө окуу
+    const scoreMatch = document.body.innerText.match(/(\d+\s*\/\s*24(?:\s*\(\d+%\))?)/);
+    const score = scoreMatch ? scoreMatch[1] : "Аяктады";
+
+    btn.disabled = true;
+    btn.textContent = "Жөнөтүлүүдө...";
+
+    const formData = new URLSearchParams();
+    formData.append("name", name);
+    formData.append("uik", uik || "Көрсөтүлгөн эмес");
+    formData.append("testName", "АСУ операторунун тести");
+    formData.append("score", score);
+
+    fetch("https://script.google.com/macros/s/AKfycbxBnwpzYGjt1Jw0rY1bw5cGdoGeV15oo8DtKoA-ZGRE2l-LcKvDjlTwOjZvk2vRyhzg/exec", {
+      method: "POST",
+      mode: "no-cors",
+      body: formData
+    }).then(() => {
+      isSent = true;
+      btn.textContent = "Жөнөтүлдү ✓";
+      btn.style.background = "#059669";
+      status.textContent = "Жыйынтык (" + score + ") Google Таблицага автоматтык түрдө сакталды!";
+    });
+  }
+
+  // Баскычты басканда жөнөтүү
+  document.getElementById("asu-send-btn").addEventListener("click", () => sendAsuResult(false));
+
+  // 3. Оператор 24 суроонун баарына жооп берип бүткөндө АВТОМАТТЫК түрдө жөнөтүү
+  setInterval(() => {
+    if (!isSent && document.body.innerText.includes("Жооп берилди:\n24 / 24") || (!isSent && document.body.innerText.includes("24 / 24"))) {
+      const name = document.getElementById("asu-op-name").value.trim();
+      if (name) {
+        sendAsuResult(true);
+      }
+    }
+  }, 2000);
+});
 </script>
 </body>
 </html>
