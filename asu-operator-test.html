@@ -2085,62 +2085,37 @@
     }
 
     initApp();
-  </script>
-  <!-- Google Таблицага жыйынтык жөнөтүү панели -->
-<div id="uik-send-box" style="max-width:720px; margin:24px auto; padding:20px; background:#0e2347; border:1px solid #223b66; border-radius:16px; color:#f4f7fc; font-family:system-ui,sans-serif;">
-  <h3 style="margin:0 0 8px 0; color:#fbbf24; font-size:18px;">Жыйынтыкты Google Таблицага жөнөтүү</h3>
-  <p style="margin:0 0 14px 0; font-size:14px; color:#9db0cf;">Тестти бүтүргөндөн кийин төмөнкү маалыматтарды толтуруп, жөнөтүү баскычын басыңыз:</p>
-  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-bottom:12px;">
-    <input id="uik-op-name" type="text" placeholder="Оператордун аты-жөнү" style="padding:10px 12px; border-radius:10px; border:1px solid #223b66; background:#07142b; color:#fff; font-size:15px;">
-    <input id="uik-op-num" type="text" placeholder="УИК номери / Аймак" style="padding:10px 12px; border-radius:10px; border:1px solid #223b66; background:#07142b; color:#fff; font-size:15px;">
-    <input id="uik-op-score" type="text" placeholder="Алган упай (мис: 20 / 24)" style="padding:10px 12px; border-radius:10px; border:1px solid #223b66; background:#07142b; color:#fff; font-size:15px;">
-  </div>
-  <button id="uik-send-btn" type="button" onclick="sendToGoogleSheet()" style="padding:12px 20px; border:none; border-radius:10px; background:#fbbf24; color:#1b1303; font-weight:700; font-size:15px; cursor:pointer;">Жыйынтыкты жөнөтүү</button>
-  <span id="uik-send-status" style="margin-left:12px; font-size:14px; color:#34d399;"></span>
-</div>
+    </script>
+ <script>
+document.addEventListener('click', function(e) {
+  const btn = e.target.closest('button');
+  // Эгер "Жыйынтыкты чыгаруу", "Текшерүү" же "Бүтүрүү" баскычы басылса:
+  if (btn && (btn.textContent.includes('Жыйынтыкты') || btn.textContent.includes('Текшерүү') || btn.textContent.includes('Аяктоо'))) {
+    setTimeout(() => {
+      const inputs = document.querySelectorAll('input[type="text"], input:not([type])');
+      const name = inputs[0] ? inputs[0].value.trim() : "Аты жазылган эмес";
+      const uik = inputs[1] ? inputs[1].value.trim() : "УИК жазылган эмес";
 
-<script>
-function sendToGoogleSheet() {
-  const name = document.getElementById('uik-op-name').value.trim();
-  const uik = document.getElementById('uik-op-num').value.trim();
-  let score = document.getElementById('uik-op-score').value.trim();
+      // Экрандагы "17 / 18" сыяктуу упайды автоматтык түрдө табуу
+      const scoreMatch = document.body.innerText.match(/(\d+\s*\/\s*\d+)/);
+      const score = scoreMatch ? scoreMatch[1] : "Аяктады";
 
-  if (!name) {
-    alert('Сураныч, аты-жөнүңүздү жазыңыз!');
-    return;
+      const formData = new URLSearchParams();
+      formData.append("name", name);
+      formData.append("uik", uik);
+      formData.append("testName", document.title || "АСУ операторунун тести");
+      formData.append("score", score);
+
+       fetch("https://script.google.com/macros/s/AKfycbxBnwpzYGjt1Jw0rY1bw5cGdoGeV15oo8DtKoA-ZGRE2l-LcKvDjlTwOjZvk2vRyhzg/exec", {
+        method: "POST",
+        mode: "no-cors",
+        body: formData
+      });
+    }, 300);
   }
+});
+</script>
 
-  if (!score && typeof state !== 'undefined' && state.answers) {
-    const total = Object.keys(state.answers).length;
-    score = total + ' суроого жооп берилди';
-  }
-
-  const btn = document.getElementById('uik-send-btn');
-  const status = document.getElementById('uik-send-status');
-  btn.disabled = true;
-  btn.textContent = 'Жөнөтүлүүдө...';
-
-  const formData = new URLSearchParams();
-  formData.append("name", name);
-  formData.append("uik", uik || "Көрсөтүлгөн эмес");
-  formData.append("testName", document.title || "Оператор тести");
-  formData.append("score", score || "Аяктады");
-
-    fetch("https://script.google.com/macros/s/AKfycbxBnwpzYGjt1Jw0rY1bw5cGdoGeV15oo8DtKoA-ZGRE2l-LcKvDjlTwOjZvk2vRyhzg/exec", {
-    method: "POST",
-    mode: "no-cors",
-    body: formData
-  }).then(() => {
-    btn.textContent = 'Жөнөтүлдү ✓';
-    btn.style.background = '#34d399';
-    status.textContent = 'Маалымат Google Таблицага ийгиликтүү сакталды!';
-  }).catch(() => {
-    btn.disabled = false;
-    btn.textContent = 'Кайра жөнөтүү';
-    status.style.color = '#fb7185';
-    status.textContent = 'Ката кетти, интернетти текшериңиз.';
-  });
-}
 </script>
 </body>
 </html>
